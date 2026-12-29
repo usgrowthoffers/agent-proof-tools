@@ -9,11 +9,11 @@ revenue, or savings claims. Sample data in every tool is labeled DEMO.
 
 ## Live demos
 
-<!-- Fill in after GitHub Pages is enabled; until then open the HTML files locally. -->
-- Landing page: `index.html` — _live URL to be added after hosting_
-- [Agent Bill Autopsy](agent-bill-autopsy.html) — _live URL to be added after hosting_
-- [MCP Config Risk Scanner](mcp-config-risk.html) — _live URL to be added after hosting_
-- [Agent Change Check](model-change-check.html) — _live URL to be added after hosting_
+Open the live demos:
+- [Landing page](https://usgrowthoffers.github.io/agent-proof-tools/)
+- [Agent Bill Autopsy](https://usgrowthoffers.github.io/agent-proof-tools/agent-bill-autopsy.html)
+- [MCP Config Risk Scanner](https://usgrowthoffers.github.io/agent-proof-tools/mcp-config-risk.html)
+- [Agent Change Check](https://usgrowthoffers.github.io/agent-proof-tools/model-change-check.html)
 
 ## The three tools
 
