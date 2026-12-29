@@ -1,0 +1,31 @@
+# Agent Proof Tools
+
+> Three free local browser tools for AI-agent operators. Nothing is
+> uploaded; analysis runs in the browser. This is a proof bundle, not a
+> paid product. No customers, revenue, or savings are claimed.
+
+## Tools
+- Agent Bill Autopsy (agent-bill-autopsy.html): paste a past agent log
+  (JSON/JSONL/CSV/plain). Flags repeated calls — check why — retry runs,
+  errors, expensive calls; simulates a stop rule with an allowlist for
+  polling/monitoring/status-check repeats. A repeat is not proof of waste.
+- MCP Config Risk Scanner (mcp-config-risk.html): paste an MCP config
+  before connecting; local checklist for shell access, unpinned packages,
+  plaintext secrets, broad file access, auto-approve risks.
+  STOP/CAUTION/REVIEW. Not a security guarantee.
+- Agent Change Check (model-change-check.html): paste the same test tasks
+  before/after a model or prompt switch; pass-rate change, regressions,
+  cost/latency change, GO/CAUTION/STOP. Small samples are a smoke check.
+
+## Proof limits (important)
+- Hard synthetic set: 30 scenarios, 145 entries. Flagged repeat-extra
+  precision 34.48% (20/58). Blind stop rule broke 10/28 successful
+  scenarios. See proof-results.md.
+- Repeat-risk score is a transparent heuristic, not proof of waste.
+- Costs are estimates from log fields, not a provider invoice.
+
+## Terms
+- Free use conditional on an honest review, positive or negative:
+  usgrowthoffers@proton.me. Custom free-demo terms in LICENSE; not
+  open source. Code and copy created with AI assistance.
+- Privacy: local only, no upload, no analytics. Do not paste secrets.

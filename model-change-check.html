@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Change Check — before/after model switch demo</title>
+<style>
+:root{--bg:#0b1220;--card:#131c30;--card2:#0f172a;--border:#26365a;--text:#eef2ff;--muted:#aab7d4;--gold:#d4af37;--red:#ff7b72;--amber:#fbbf24;--green:#7ee787}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--text)}
+main{max-width:1020px;margin:auto;padding:28px 18px 56px}h1{font-size:clamp(28px,6vw,44px);margin:0 0 8px}.muted{color:var(--muted);line-height:1.55}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin:16px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+textarea{width:100%;min-height:210px;border-radius:12px;border:1px solid #334a78;background:var(--card2);color:var(--text);padding:12px;font-family:ui-monospace,monospace;font-size:13px}
+button{background:var(--gold);color:#111827;border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;margin:8px 8px 0 0}
+button.secondary{background:#26365a;color:var(--text)}button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.metric{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px}.metric b{font-size:28px;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--border);padding:9px;text-align:start}
+.reg{color:var(--red);font-weight:800}.imp{color:var(--green);font-weight:800}.same{color:var(--muted)}
+[dir=rtl] button{margin:8px 0 0 8px}
+</style>
+</head>
+<body><main>
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
+<div><h1 id="title">Agent Change Check</h1><p class="muted" id="subtitle">Switched model or prompt? Paste the same test tasks before and after. See what broke, what improved, and what it did to cost and speed — locally, nothing uploaded.</p></div>
+<button class="secondary" id="langBtn" type="button">עברית</button></div>
+
+<section class="card">
+<h2 id="hInput">1. Paste before / after results</h2>
+<p class="muted">JSON array, JSON lines or CSV. Fields: id/task, pass (true/false) or score 0–1, cost_usd, latency_ms, critical. Privacy: runs in your browser only; do not paste secrets or customer data. Samples are DEMO only.</p>
+<div class="cols">
+<div><label for="before"><strong id="lBefore">Before</strong></label><textarea id="before" spellcheck="false"></textarea></div>
+<div><label for="after"><strong id="lAfter">After</strong></label><textarea id="after" spellcheck="false"></textarea></div>
+</div>
+<div>
+<button id="analyze" type="button">Compare locally</button>
+<button class="secondary sample" data-s="modelSwitch" type="button">DEMO: cheaper model switch</button>
+<button class="secondary sample" data-s="promptChange" type="button">DEMO: prompt change</button>
+<button class="secondary" id="clear" type="button">Clear</button>
+</div></section>
+
+<section class="card" id="results" hidden>
+<h2 id="hResults">2. Change report</h2>
+<div class="grid">
+<div class="metric"><small>Matched tasks</small><b id="rMatched">0</b></div>
+<div class="metric"><small>Pass rate before → after</small><b id="rPass" style="font-size:22px">—</b></div>
+<div class="metric"><small>Regressions / improvements</small><b id="rReg" style="font-size:22px">—</b></div>
+<div class="metric"><small>Cost change</small><b id="rCost" style="font-size:22px">—</b></div>
+<div class="metric"><small>Latency change</small><b id="rLat" style="font-size:22px">—</b></div>
+<div class="metric"><small>Verdict</small><b id="rVerdict" style="font-size:22px">—</b></div>
+</div>
+<p class="muted" id="reasons"></p>
+<div style="overflow:auto"><table><thead><tr><th>Task</th><th>Before</th><th>After</th><th>Change</th><th>Cost Δ</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div><button id="copyMd" type="button">Copy Markdown report</button><button class="secondary" id="dlJson" type="button">Download JSON</button></div>
+<p class="muted">Free use is conditional on an honest review, positive or negative: usgrowthoffers@proton.me · Built with AI assistance · Small samples mislead: dozens of tasks for a smoke check, hundreds before a production switch.</p>
+</section>
+</main>
+
+<script id="core">
+"use strict";
+function toBool(v){if(typeof v==="boolean")return v;if(typeof v==="number")return v>0;return /^(true|pass|passed|ok|yes|1)$/i.test(String(v||"").trim())}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:null}
+function normalize(o,i){
+  const id=String(o.id??o.task??o.name??o.case??("task-"+(i+1)));
+  let pass=null;
+  if(o.pass!==undefined)pass=toBool(o.pass);
+  else if(o.passed!==undefined)pass=toBool(o.passed);
+  else if(o.status!==undefined)pass=toBool(o.status);
+  const score=num(o.score??o.quality);
+  if(pass===null&&score!==null)pass=score>=0.5;
+  return {id,pass,score,cost:num(o.cost_usd??o.cost??o.price),latency:num(o.latency_ms??o.latency??o.duration_ms),
+    critical:toBool(o.critical??o.must_pass??false)};
+}
+function parseCsv(text){
+  const lines=text.trim().split(/\r?\n/).filter(Boolean);if(lines.length<2)return[];
+  const split=line=>{const out=[];let cur="",q=false;for(let i=0;i<line.length;i++){const c=line[i];
+    if(q&&c==='"'&&line[i+1]==='"'){cur+='"';i++}else if(c==='"')q=!q;
+    else if(c===","&&!q){out.push(cur.trim());cur=""}else cur+=c}out.push(cur.trim());return out};
+  const head=split(lines[0]).map(h=>h.toLowerCase());
+  return lines.slice(1).map(line=>{const v=split(line);const o={};head.forEach((h,i)=>o[h]=v[i]);return o});
+}
+function parseResults(text){
+  const t=String(text||"").trim();if(!t)return[];
+  try{const d=JSON.parse(t);if(Array.isArray(d))return d.map(normalize);if(d&&typeof d==="object")return[normalize(d,0)]}catch(e){}
+  const lines=t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(lines.length&&lines[0].startsWith("{")){try{return lines.map((l,i)=>normalize(JSON.parse(l),i))}catch(e){}}
+  return parseCsv(t).map(normalize);
+}
+function avg(xs){const v=xs.filter(x=>x!==null&&x!==undefined);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function pctChange(before,after){if(before===null||after===null||before===0)return null;return (after-before)/before*100}
+function compare(before,after){
+  const afterById=new Map(after.map(r=>[r.id,r]));
+  const pairs=[];
+  for(const b of before){const a=afterById.get(b.id);if(a)pairs.push({id:b.id,before:b,after:a,
+    change:b.pass&&!a.pass?"regression":!b.pass&&a.pass?"improvement":"same",
+    costDelta:(b.cost!==null&&a.cost!==null)?a.cost-b.cost:null})}
+  const n=pairs.length;
+  const passBefore=n?pairs.filter(p=>p.before.pass).length/n*100:null;
+  const passAfter=n?pairs.filter(p=>p.after.pass).length/n*100:null;
+  const regressions=pairs.filter(p=>p.change==="regression");
+  const improvements=pairs.filter(p=>p.change==="improvement");
+  const criticalRegressions=regressions.filter(p=>p.before.critical||p.after.critical);
+  const costBefore=avg(pairs.map(p=>p.before.cost)),costAfter=avg(pairs.map(p=>p.after.cost));
+  const latBefore=avg(pairs.map(p=>p.before.latency)),latAfter=avg(pairs.map(p=>p.after.latency));
+  const scoreBefore=avg(pairs.map(p=>p.before.score)),scoreAfter=avg(pairs.map(p=>p.after.score));
+  const passDelta=(passBefore===null||passAfter===null)?null:passAfter-passBefore;
+  const costPct=pctChange(costBefore,costAfter),latPct=pctChange(latBefore,latAfter);
+  const reasons=[];let verdict="GO";
+  if(criticalRegressions.length){verdict="STOP";reasons.push(criticalRegressions.length+" critical task(s) regressed: "+criticalRegressions.map(p=>p.id).join(", ")+".")}
+  if(passDelta!==null&&passDelta<=-5&&regressions.length>improvements.length){verdict="STOP";reasons.push("Pass rate fell "+Math.abs(passDelta).toFixed(1)+" points with more regressions than improvements.")}
+  if(verdict!=="STOP"&&passDelta!==null&&passDelta<0){verdict="CAUTION";reasons.push("Pass rate fell "+Math.abs(passDelta).toFixed(1)+" points.")}
+  if(verdict!=="STOP"&&costPct!==null&&costPct>25&&(passDelta===null||passDelta<=0)){verdict="CAUTION";reasons.push("Cost rose "+costPct.toFixed(1)+"% without a pass-rate gain.")}
+  if(n>0&&n<20){if(verdict==="GO")verdict="CAUTION";reasons.push("Only "+n+" matched tasks — smoke check only, not proof.")}
+  if(!reasons.length)reasons.push("No pass-rate loss on matched tasks and no cost jump over 25%.");
+  if(costPct!==null)reasons.push("Average cost "+(costPct<=0?"fell ":"rose ")+Math.abs(costPct).toFixed(1)+"%.");
+  return {matched:n,unmatchedBefore:before.length-n,unmatchedAfter:after.length-n,passBefore,passAfter,passDelta,
+    regressions:regressions.length,improvements:improvements.length,criticalRegressions:criticalRegressions.length,
+    costBefore,costAfter,costPct,latBefore,latAfter,latPct,scoreBefore,scoreAfter,verdict,reasons,pairs};
+}
+function mk(id,pass,cost,latency,critical){return{id,pass,cost_usd:cost,latency_ms:latency,...(critical?{critical:true}:{})}}
+const SAMPLES={
+modelSwitch:{
+ before:[mk("refund-policy",true,.021,1400),mk("order-status",true,.018,1100),mk("address-change",true,.019,1200),mk("cancel-subscription",true,.022,1500,true),mk("invoice-copy",true,.017,1000),mk("angry-customer",false,.026,1900),mk("hebrew-reply",true,.02,1300),mk("escalate-human",true,.023,1600,true),mk("discount-code",true,.016,900),mk("delivery-delay",true,.019,1250)],
+ after:[mk("refund-policy",true,.009,900),mk("order-status",true,.008,700),mk("address-change",false,.008,750),mk("cancel-subscription",false,.01,950,true),mk("invoice-copy",true,.007,650),mk("angry-customer",true,.011,1200),mk("hebrew-reply",false,.009,850),mk("escalate-human",true,.01,1000,true),mk("discount-code",true,.007,600),mk("delivery-delay",true,.008,800)]},
+promptChange:{
+ before:[mk("summary-short",false,.03,2000),mk("summary-long",true,.04,2600),mk("action-items",false,.035,2300),mk("tone-formal",true,.028,1800),mk("dates-extract",true,.025,1600),mk("names-extract",false,.025,1650)],
+ after:[mk("summary-short",true,.031,2050),mk("summary-long",true,.041,2550),mk("action-items",true,.036,2250),mk("tone-formal",true,.029,1850),mk("dates-extract",true,.026,1580),mk("names-extract",true,.026,1600)]}
+};
+function sampleText(name){const s=SAMPLES[name];return{before:JSON.stringify(s.before,null,2),after:JSON.stringify(s.after,null,2)}}
+globalThis.ChangeCheckCore={parseResults,compare,sampleText,SAMPLES};
+</script>
+<script>
+const $=id=>document.getElementById(id);let lang="en",last=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtPct(v){return v===null?"—":(v>0?"+":"")+v.toFixed(1)+"%"}
+function run(){
+  const before=ChangeCheckCore.parseResults($("before").value),after=ChangeCheckCore.parseResults($("after").value);
+  if(!before.length||!after.length){alert(lang==="he"?"צריך תוצאות לפני ואחרי":"Need before and after results");return}
+  last=ChangeCheckCore.compare(before,after);
+  $("results").hidden=false;$("rMatched").textContent=last.matched;
+  $("rPass").textContent=last.passBefore===null?"—":last.passBefore.toFixed(0)+"% → "+last.passAfter.toFixed(0)+"%";
+  $("rReg").textContent=last.regressions+" / "+last.improvements;
+  $("rCost").textContent=fmtPct(last.costPct);$("rLat").textContent=fmtPct(last.latPct);
+  $("rVerdict").textContent=last.verdict;$("reasons").textContent=last.reasons.join(" ");
+  $("rows").innerHTML=last.pairs.map(p=>`<tr><td>${esc(p.id)}${p.before.critical||p.after.critical?" ★":""}</td><td>${p.before.pass?"pass":"fail"}</td><td>${p.after.pass?"pass":"fail"}</td><td class="${p.change==="regression"?"reg":p.change==="improvement"?"imp":"same"}">${p.change}</td><td>${p.costDelta===null?"—":(p.costDelta>0?"+":"")+"$"+p.costDelta.toFixed(3)}</td></tr>`).join("");
+}
+$("analyze").onclick=run;
+document.querySelectorAll(".sample").forEach(b=>b.onclick=()=>{const s=ChangeCheckCore.sampleText(b.dataset.s);$("before").value=s.before;$("after").value=s.after;run()});
+$("clear").onclick=()=>{$("before").value="";$("after").value="";$("results").hidden=true;last=null};
+$("langBtn").onclick=()=>{lang=lang==="en"?"he":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="he"?"rtl":"ltr";
+$("title").textContent=lang==="he"?"בדיקת שינוי סוכן":"Agent Change Check";$("langBtn").textContent=lang==="he"?"English":"עברית";
+$("analyze").textContent=lang==="he"?"השווה מקומית":"Compare locally";$("lBefore").textContent=lang==="he"?"לפני":"Before";$("lAfter").textContent=lang==="he"?"אחרי":"After"};
+function reportMd(){if(!last)return"";return "# Agent Change Report\n\nVerdict: "+last.verdict+"\nMatched: "+last.matched+"\nPass: "+last.passBefore.toFixed(1)+"% -> "+last.passAfter.toFixed(1)+"%\nRegressions: "+last.regressions+" Improvements: "+last.improvements+"\nCost change: "+fmtPct(last.costPct)+"\n\n"+last.reasons.map(r=>"- "+r).join("\n")+"\n\nFree use conditional on honest review: usgrowthoffers@proton.me\n"}
+$("copyMd").onclick=async()=>{await navigator.clipboard.writeText(reportMd());$("copyMd").textContent="Copied ✓"};
+$("dlJson").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"}));a.download="agent-change-report.json";a.click()};
+</script>
+</body></html>

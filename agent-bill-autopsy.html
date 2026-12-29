@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Agent Bill Autopsy — free local proof demo. Repeated calls are flagged as repeated, check why; a repeat is not proof of waste. Nothing is uploaded.">
+<title>Agent Bill Autopsy — free local proof demo</title>
+<style>
+:root{--bg:#0b1220;--bg2:#0e1730;--card:#131c30;--card2:#0f1830;--border:#26365a;--border2:#334a78;--text:#eef2ff;--muted:#aab7d4;--gold:#d4af37;--gold2:#f0d47a;--red:#ff7b72;--green:#7ee787;--amber:#f5c451;--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0;background:radial-gradient(900px 500px at 85% -10%,#1c2b52 0,transparent 60%),radial-gradient(700px 420px at 0 110%,#14264a 0,transparent 55%),var(--bg);color:var(--text);line-height:1.5}
+main{max-width:1080px;margin:auto;padding:22px 16px 56px}
+a{color:var(--gold2)}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,var(--gold2),var(--gold));color:#111827;display:grid;place-items:center;font-size:24px;font-weight:900;box-shadow:0 8px 24px rgba(212,175,55,.25)}
+.langtoggle{display:flex;border:1px solid var(--border2);border-radius:999px;overflow:hidden;background:var(--card)}
+.langtoggle button{background:transparent;color:var(--muted);border:0;padding:9px 18px;cursor:pointer;font-weight:700}
+.langtoggle button[aria-pressed="true"]{background:var(--gold);color:#111827}
+.hero{padding:34px 6px 8px}
+.eyebrow{color:var(--gold2);font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:13px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:10px 0 12px}
+h1 .gold{color:var(--gold)}
+.lede{font-size:clamp(17px,2.6vw,21px);color:var(--muted);max-width:760px;margin:0}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.badge{border:1px solid var(--border2);background:rgba(19,28,48,.8);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:650}
+.badge b{color:var(--gold2)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin:18px 0;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.card h2{margin:0 0 6px;font-size:24px}
+.card h3{margin:22px 0 8px;font-size:18px}
+.muted{color:var(--muted)} small{color:var(--muted)}
+.privacy{border-color:#3d5a2e;background:linear-gradient(180deg,rgba(126,231,135,.07),transparent),var(--card)}
+.warn{border-color:#6b4e12;background:linear-gradient(180deg,rgba(245,196,81,.08),transparent),var(--card)}
+.drop{border:2px dashed var(--border2);border-radius:14px;padding:18px;text-align:center;color:var(--muted);background:var(--card2);transition:border-color .15s,background .15s}
+.drop.drag{border-color:var(--gold);background:#17233f;color:var(--text)}
+textarea{width:100%;min-height:190px;resize:vertical;border-radius:14px;border:1px solid var(--border2);background:#0a1122;color:var(--text);padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;margin-top:12px}
+textarea::placeholder{color:#7183a8}
+label{font-weight:700}
+.btn{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#111827;border:0;border-radius:999px;padding:12px 22px;font-weight:850;cursor:pointer;box-shadow:0 8px 22px rgba(212,175,55,.22)}
+.btn:hover{filter:brightness(1.06)}
+.btn.secondary{background:#26365a;color:var(--text);box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid var(--border2);color:var(--text);box-shadow:none}
+.btn.small{padding:8px 15px;font-size:14px}
+.btn[aria-pressed="true"]{background:var(--gold);color:#111827}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-top:14px}
+.sample{text-align:start;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:15px;color:var(--text);cursor:pointer}
+.sample:hover{border-color:var(--gold)}
+.sample b{display:block;font-size:16px;margin-bottom:4px}
+.sample span{color:var(--muted);font-size:14px}
+.sample .tag{color:var(--gold2);font-size:12px;font-weight:850;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.metric{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:15px}
+.metric small{display:block;font-weight:700}
+.metric b{font-size:30px;display:block;margin-top:3px;overflow-wrap:anywhere}
+.metric .sub{color:var(--muted);font-size:13px}
+.metric.red b{color:var(--red)} .metric.gold b{color:var(--gold2)} .metric.green b{color:var(--green)}
+.scorewrap{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}
+.score{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),#22335c 0);margin:auto}
+.score>div{width:108px;height:108px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.score b{font-size:36px;line-height:1}.score small{display:block}
+.formula{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 15px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;overflow-x:auto;direction:ltr;text-align:left}
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:2px solid var(--border2);padding-top:12px;overflow-x:auto}
+.bar{flex:1 0 12px;min-width:12px;border-radius:6px 6px 0 0;background:#3b5bdb;position:relative}
+.bar.err{background:var(--red)} .bar.dup{background:var(--gold)} .bar.partial{background:var(--amber)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:9px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px 9px;border-bottom:1px solid var(--border);text-align:start;vertical-align:top}
+th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--card2)}
+.tablewrap table{min-width:680px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800;border:1px solid var(--border2)}
+.pill.high{color:#ffb4ab;border-color:#7f2d26;background:rgba(255,123,114,.1)}
+.pill.medium{color:var(--amber);border-color:#6b4e12;background:rgba(245,196,81,.1)}
+.pill.low{color:var(--green);border-color:#2e5a35;background:rgba(126,231,135,.08)}
+.finding,.rec{border:1px solid var(--border);background:var(--card2);border-radius:14px;padding:15px;margin:10px 0}
+.finding p,.rec p{margin:6px 0 0;color:var(--muted)}
+input[type="search"],input[type="number"]{background:#0a1122;color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;font:inherit}
+input[type="range"]{width:100%;accent-color:var(--gold)}
+.simgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:12px}
+.simctl{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px}
+.simctl output{font-weight:900;color:var(--gold2)}
+.switch{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--gold);margin-top:2px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.status{margin-top:12px;color:var(--gold2);font-weight:700;min-height:24px}
+footer{color:var(--muted);text-align:center;padding:18px 8px 0;font-size:14.5px}
+[hidden]{display:none!important}
+@media(max-width:640px){main{padding:16px 12px 44px}.card{padding:17px}.scorewrap{grid-template-columns:1fr}.metric b{font-size:25px}textarea{min-height:160px}.btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">$</span><span>Agent Bill Autopsy <span class="muted">free proof</span></span></div>
+    <div class="langtoggle" role="group" aria-label="Language / שפה">
+      <button id="langEn" type="button" aria-pressed="true">English</button>
+      <button id="langHe" type="button" aria-pressed="false">עברית</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow" data-i18n="eyebrow">Free local demo</div>
+    <h1 data-i18n-html="title">Where did your agent's <span class="gold">money</span> actually go?</h1>
+    <p class="lede" data-i18n="lede">Paste a past AI agent log. See repeated calls — check why — plus retry runs, errors and expensive calls. A repeat is a flag to review, not proof of waste.</p>
+    <div class="badges">
+      <span class="badge"><b>100%</b> <span data-i18n="badgeLocal">local — nothing is uploaded</span></span>
+      <span class="badge" data-i18n="badgeFormats">JSON · JSONL · CSV · plain log lines</span>
+      <span class="badge" data-i18n="badgeNoKey">No account · no API key · works offline</span>
+    </div>
+  </header>
+
+  <section class="card privacy" aria-labelledby="privacyH">
+    <h2 id="privacyH" data-i18n="privacyH">Private by design</h2>
+    <p class="muted" data-i18n="privacyP">This page runs entirely in your browser. Your log is never uploaded, stored, or sent anywhere. Still: do not paste secrets, credentials, or customer data into any tool — including this one. Use the redaction button below first if a log may contain sensitive text.</p>
+  </section>
+
+  <section class="card warn" aria-labelledby="proofH">
+    <h2 id="proofH" data-i18n="proofH">What our own proof test showed</h2>
+    <p class="muted" data-i18n="proofP">On a deliberately hard synthetic set (30 scenarios, 145 entries), only 34.48% of flagged repeat-extra entries were true waste, and a blind stop rule would have broken 10 of 28 successful scenarios. Polling, monitoring and re-reads after edits can be legitimate. That is why this tool says “repeated — check why”, never “proven waste”.</p>
+  </section>
+
+  <section class="card" aria-labelledby="inputH">
+    <h2 id="inputH" data-i18n="inputH">1 · Add a past agent log</h2>
+    <p class="muted" data-i18n="inputP">Paste below, drop a file, or pick one (.json, .jsonl, .csv, .txt, .log). Cost is read from cost_usd / cost / price / amount, effort from effort_points / points, plus model, status, timestamp, duration and token fields when present.</p>
+
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Drop a log file or activate to choose a file">
+      <strong data-i18n="dropStrong">Drag &amp; drop a log file here</strong><br>
+      <span data-i18n="dropSpan">or click to choose a file — it is read locally, never uploaded</span>
+      <input id="file" type="file" accept=".json,.jsonl,.csv,.txt,.log,text/plain,application/json,text/csv" hidden>
+    </div>
+
+    <h3 data-i18n="samplesH">Or try a labeled DEMO sample</h3>
+    <div class="samples">
+      <button class="sample" type="button" data-sample="invoice"><span class="tag">DEMO</span><b data-i18n="sInvoiceT">Invoice search loop</b><span data-i18n="sInvoiceD">The same failed search 4 times, plus repeated summaries.</span></button>
+      <button class="sample" type="button" data-sample="coding"><span class="tag">DEMO</span><b data-i18n="sCodingT">Coding-agent retry loop</b><span data-i18n="sCodingD">Build, test, edit — the same failure retried with timestamps and tokens.</span></button>
+      <button class="sample" type="button" data-sample="support"><span class="tag">DEMO</span><b data-i18n="sSupportT">Support agent</b><span data-i18n="sSupportD">Repeated lookups and refund checks across two models.</span></button>
+      <button class="sample" type="button" data-sample="selfAudit"><span class="tag">DEMO</span><b data-i18n="sSelfT">Agent self-audit: making a video</b><span data-i18n="sSelfD">28 anonymous actions in effort points — no invented dollars.</span></button>
+    </div>
+
+    <label for="input" data-i18n="logLabel">Agent log</label>
+    <textarea id="input" aria-describedby="inputHelp" placeholder='{"tool":"search","prompt":"find invoice 1042","status":"error","cost_usd":0.42}'></textarea>
+    <p id="inputHelp" class="muted"><small data-i18n="inputHelp">One JSON object per line, a JSON array, CSV with headers, or plain lines with a dollar amount all work.</small></p>
+
+    <div class="row">
+      <button id="analyze" class="btn" type="button" data-i18n="analyze">Analyze locally</button>
+      <button id="redactInput" class="btn secondary" type="button" data-i18n="redactInput">Redact sensitive text in the box</button>
+      <button id="clear" class="btn ghost" type="button" data-i18n="clear">Clear</button>
+      <label class="switch" for="allowlistToggle"><input id="allowlistToggle" type="checkbox" checked><span data-i18n="allowlistToggle">Allowlist polling / monitoring / status-check repeats (do not flag them as waste)</span></label>
+      <label class="switch" for="redactToggle"><input id="redactToggle" type="checkbox" checked><span data-i18n="redactToggle">Mask emails, keys, phones &amp; URL queries in results and exports</span></label>
+    </div>
+    <p id="inputStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="results" hidden aria-labelledby="reportH">
+    <div class="card">
+      <h2 id="reportH" data-i18n="reportH">2 · Your bill autopsy</h2>
+      <p class="muted" id="unitNote"></p>
+      <div class="grid" id="metrics"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="scoreH">Repeat-risk score</h2>
+      <div class="scorewrap">
+        <div class="score" id="scoreRing" style="--p:0" role="img" aria-label="Repeat-risk score"><div><div><b id="scoreNum">0</b><small data-i18n="scoreOf">of 100</small></div></div></div>
+        <div>
+          <p class="muted" data-i18n="scoreP">A transparent heuristic, not proof of waste and not a grade from a black box. It uses non-allowlisted repeat share, error share, and error rate from this log:</p>
+          <div class="formula">score = min(100, round( 50 × repeated_extra_value/total + 30 × error_value/total + 20 × error_entries/entries ))</div>
+          <p class="muted" id="scoreExplain"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="chartH" data-i18n="chartH">Cost over the run</h2>
+      <p class="muted" id="chartNote"></p>
+      <div class="chart" id="chart" role="img" aria-label="Bar chart of value per entry"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#3b5bdb"></span><span data-i18n="legendNormal">Normal</span></span>
+        <span><span class="dot" style="background:var(--gold)"></span><span data-i18n="legendDup">Repeated extra — check why</span></span>
+        <span><span class="dot" style="background:var(--red)"></span><span data-i18n="legendErr">Error</span></span>
+        <span><span class="dot" style="background:var(--amber)"></span><span data-i18n="legendPartial">Partial</span></span>
+      </div>
+      <div class="grid" id="breakdowns"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="findingsH">Findings, with evidence</h2>
+      <div id="findings"></div>
+      <h3 data-i18n="expensiveH">Most expensive single calls</h3>
+      <div class="tablewrap"><table><thead><tr><th data-i18n="thValue">Value</th><th data-i18n="thCall">Call</th><th data-i18n="thStatus">Status</th><th>#</th></tr></thead><tbody id="expensiveBody"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="simH">3 · Simulate a stop rule</h2>
+      <p class="muted" data-i18n="simP">What would this same log have cost with guardrails? Estimate only, not guaranteed savings — and a blind stop rule can break successful runs. In our synthetic proof it broke 10 of 28 successful scenarios, so allowlist polling/monitoring first.</p>
+      <div class="simgrid">
+        <div class="simctl">
+          <label for="maxRetries"><span data-i18n="simRetries">Max retries per identical call</span>: <output id="maxRetriesOut">2</output></label>
+          <input id="maxRetries" type="range" min="0" max="10" step="1" value="2">
+          <small data-i18n="simRetriesD">0 means: try once, then stop and report.</small>
+        </div>
+        <div class="simctl">
+          <label class="switch" for="suppressDup"><input id="suppressDup" type="checkbox" checked><span data-i18n="simSuppress">Suppress exact repeats after the first success (allowlisted repeats are protected)</span></label>
+          <small data-i18n="simSuppressD">Consider caching only after confirming the repeat is not polling, monitoring, a re-read after an edit, or a needed side effect.</small>
+        </div>
+        <div class="simctl">
+          <label for="cap"><span data-i18n="simCap">Per-call value cap</span>: <output id="capOut">—</output></label>
+          <input id="cap" type="range" min="0" max="100" step="1" value="0">
+          <small data-i18n="simCapD">0 = no cap. The slider is a percentage of the most expensive call.</small>
+        </div>
+      </div>
+      <div class="grid" id="simMetrics"></div>
+      <p class="muted" id="simNote"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="recH">Recommendations tied to your numbers</h2>
+      <div id="recommendations"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="evidenceH">Evidence table</h2>
+      <p class="muted" data-i18n="evidenceP">Every repeated or failed group, so you can check the math yourself.</p>
+      <div class="row" style="margin:0 0 12px">
+        <div class="filters" role="group" aria-label="Evidence filter">
+          <button class="btn secondary small" type="button" data-filter="all" aria-pressed="true" data-i18n="fAll">All groups</button>
+          <button class="btn secondary small" type="button" data-filter="dup" aria-pressed="false" data-i18n="fDup">Repeated</button>
+          <button class="btn secondary small" type="button" data-filter="err" aria-pressed="false" data-i18n="fErr">Errors</button>
+          <button class="btn secondary small" type="button" data-filter="exp" aria-pressed="false" data-i18n="fExp">Most expensive</button>
+        </div>
+        <input id="evidenceSearch" type="search" aria-label="Search evidence" placeholder="Search…">
+      </div>
+      <div class="tablewrap"><table><thead><tr>
+        <th data-i18n="thCall">Call</th><th data-i18n="thStatus">Status</th><th data-i18n="thCount">Count</th>
+        <th data-i18n="thUnit">Unit value</th><th data-i18n="thTotal">Total</th><th data-i18n="thRange">First–last #</th>
+      </tr></thead><tbody id="evidenceBody"></tbody></table></div>
+    </div>
+
+    <div class="card warn">
+      <h2 data-i18n="exportH">4 · Export the report</h2>
+      <p class="muted" data-i18n="exportP">Exports are generated locally. Review before sharing — even redacted reports can reveal how your system works.</p>
+      <div class="row">
+        <button id="copyMd" class="btn secondary" type="button" data-i18n="copyMd">Copy Markdown report</button>
+        <button id="copyJson" class="btn secondary" type="button" data-i18n="copyJson">Copy agent-readable JSON</button>
+        <button id="dlJson" class="btn ghost" type="button" data-i18n="dlJson">Download JSON</button>
+        <button id="dlCsv" class="btn ghost" type="button" data-i18n="dlCsv">Download CSV findings</button>
+        <button id="dlHtml" class="btn ghost" type="button" data-i18n="dlHtml">Download HTML report</button>
+      </div>
+      <p id="exportStatus" class="status" role="status" aria-live="polite"></p>
+      <p class="muted" data-i18n="reviewCondition">Free use is conditional on an honest review — positive or negative. Tell us what worked, what did not, and what to improve: usgrowthoffers@proton.me. We want your real opinion to improve the product, not a positive review.</p>
+      <p class="muted"><small data-i18n="limits">Deterministic local analysis of the log you provide. A repeat is not proof of waste. No savings are guaranteed. Not financial, legal, or security advice. Code and copy were created with AI assistance; review outputs before acting on them.</small></p>
+    </div>
+  </section>
+
+  <footer>
+    <p data-i18n="footer">Agent Bill Autopsy · Free local proof demo · Sample data is DEMO only · No customers, revenue, or savings are claimed.</p>
+  </footer>
+</main>
+<script id="core">
+"use strict";
+/* Agent Bill Autopsy core — pure functions, no DOM, no network. */
+const AgentBillCore = (() => {
+  const BRAND_EMAIL = "usgrowthoffers@proton.me";
+
+  const SAMPLES = {
+    invoice: [
+      {tool:"search",prompt:"find invoice 1042",status:"error",cost_usd:0.42,model:"model-a"},
+      {tool:"search",prompt:"find invoice 1042",status:"error",cost_usd:0.42,model:"model-a"},
+      {tool:"search",prompt:"find invoice 1042",status:"error",cost_usd:0.42,model:"model-a"},
+      {tool:"search",prompt:"find invoice 1042",status:"error",cost_usd:0.42,model:"model-a"},
+      {tool:"summarize",prompt:"summarize ticket",status:"ok",cost_usd:1.80,model:"model-b"},
+      {tool:"summarize",prompt:"summarize ticket",status:"ok",cost_usd:1.80,model:"model-b"},
+      {tool:"classify",prompt:"label email",status:"ok",cost_usd:0.03,model:"model-a"},
+      {tool:"classify",prompt:"label email",status:"ok",cost_usd:0.03,model:"model-a"},
+      {tool:"classify",prompt:"label email",status:"ok",cost_usd:0.03,model:"model-a"},
+      {tool:"plan",prompt:"plan migration",status:"ok",cost_usd:2.40,model:"model-b"}
+    ],
+    coding: [
+      {tool:"read_file",prompt:"read src/app.js",status:"ok",cost_usd:0.05,model:"code-model",timestamp:"2026-01-01T09:00:00Z",duration_ms:400,input_tokens:1200,output_tokens:80},
+      {tool:"run_tests",prompt:"npm test",status:"error",cost_usd:0.35,model:"code-model",timestamp:"2026-01-01T09:01:00Z",duration_ms:8200,input_tokens:3000,output_tokens:450},
+      {tool:"edit_file",prompt:"patch src/app.js null check",status:"ok",cost_usd:0.60,model:"code-model",timestamp:"2026-01-01T09:02:00Z",duration_ms:5200,input_tokens:4200,output_tokens:900},
+      {tool:"run_tests",prompt:"npm test",status:"error",cost_usd:0.35,model:"code-model",timestamp:"2026-01-01T09:03:00Z",duration_ms:7900,input_tokens:3000,output_tokens:430},
+      {tool:"edit_file",prompt:"patch src/app.js null check",status:"ok",cost_usd:0.60,model:"code-model",timestamp:"2026-01-01T09:04:00Z",duration_ms:5100,input_tokens:4200,output_tokens:880},
+      {tool:"run_tests",prompt:"npm test",status:"error",cost_usd:0.35,model:"code-model",timestamp:"2026-01-01T09:05:00Z",duration_ms:8100,input_tokens:3000,output_tokens:460},
+      {tool:"search_docs",prompt:"search framework migration guide",status:"ok",cost_usd:0.12,model:"code-model",timestamp:"2026-01-01T09:07:00Z",duration_ms:1500,input_tokens:900,output_tokens:300},
+      {tool:"edit_file",prompt:"patch src/app.js import path",status:"ok",cost_usd:0.55,model:"code-model",timestamp:"2026-01-01T09:09:00Z",duration_ms:4800,input_tokens:4000,output_tokens:820},
+      {tool:"run_tests",prompt:"npm test",status:"ok",cost_usd:0.35,model:"code-model",timestamp:"2026-01-01T09:10:00Z",duration_ms:7600,input_tokens:3000,output_tokens:390},
+      {tool:"run_tests",prompt:"npm test",status:"ok",cost_usd:0.35,model:"code-model",timestamp:"2026-01-01T09:11:00Z",duration_ms:7500,input_tokens:3000,output_tokens:380}
+    ],
+    support: [
+      {tool:"lookup_order",prompt:"lookup order status",status:"ok",cost_usd:0.08,model:"support-fast"},
+      {tool:"lookup_order",prompt:"lookup order status",status:"ok",cost_usd:0.08,model:"support-fast"},
+      {tool:"lookup_order",prompt:"lookup order status",status:"ok",cost_usd:0.08,model:"support-fast"},
+      {tool:"check_refund",prompt:"check refund eligibility",status:"error",cost_usd:0.22,model:"support-fast"},
+      {tool:"check_refund",prompt:"check refund eligibility",status:"error",cost_usd:0.22,model:"support-fast"},
+      {tool:"draft_reply",prompt:"draft apology reply",status:"ok",cost_usd:0.45,model:"support-quality"},
+      {tool:"draft_reply",prompt:"draft apology reply",status:"ok",cost_usd:0.45,model:"support-quality"},
+      {tool:"translate",prompt:"translate reply",status:"partial",cost_usd:0.10,model:"support-fast"},
+      {tool:"send_reply",prompt:"send final reply",status:"ok",cost_usd:0.04,model:"support-fast"}
+    ],
+    selfAudit: [
+      ["read project goal","ok"],["read project rules","ok"],["start idea dig","ok"],
+      ["add twenty-problems question","ok"],["check dig files","ok"],["read demo","ok"],
+      ["read demo explanation","ok"],["search video method","ok"],["read narration instructions","ok"],
+      ["read media instructions","ok"],["check computer tools","ok"],["browser screenshot attempt","error"],
+      ["another screenshot attempt","error"],["check alternative browser route","error"],
+      ["create Hebrew narration","ok"],["write video program","ok"],["render video","error"],
+      ["fix progress bar","ok"],["render video","error"],["read code lines","ok"],
+      ["fix progress bar","ok"],["render video","partial"],["check video frames","ok"],
+      ["check suitable font","ok"],["fix font and symbols","ok"],["render video","ok"],
+      ["check video frames","ok"],["check audio volume","ok"]
+    ].map(([prompt,status]) => ({tool:"agent",prompt,status,effort_points:1}))
+  };
+
+  function redactText(value) {
+    let s = String(value ?? "");
+    s = s.replace(/https?:\/\/[^\s"'<>]+\?[^\s"'<>]*/gi, m => m.split("?")[0] + "?[redacted]");
+    s = s.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email redacted]");
+    s = s.replace(/\bBearer\s+[A-Za-z0-9._~+\/-]+/gi, "Bearer [redacted]");
+    s = s.replace(/\b(?:sk|pk|api|key|token|secret)[-_][A-Za-z0-9._-]{8,}\b/gi, "[secret redacted]");
+    s = s.replace(/\b(?:AKIA|ghp_|github_pat_|xox[baprs]-)[A-Za-z0-9._-]{8,}\b/g, "[secret redacted]");
+    s = s.replace(/\b[A-Fa-f0-9]{32,}\b/g, "[secret redacted]");
+    s = s.replace(/\b[A-Za-z0-9+/]{40,}={0,2}\b/g, "[secret redacted]");
+    s = s.replace(/\+\d[\d\s().-]{8,}\d/g, "[phone redacted]");
+    s = s.replace(/(?:\(?\d{3}\)?[\s.-])\d{3}[\s.-]\d{4}\b/g, "[phone redacted]");
+    return s;
+  }
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return 0;
+    const n = Number(String(v).replace(/[$,]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  }
+  function pick(o, keys) {
+    for (const k of keys) if (o[k] !== undefined && o[k] !== null && o[k] !== "") return o[k];
+    return undefined;
+  }
+  function parseTime(v) {
+    if (v === undefined || v === null || v === "") return null;
+    if (typeof v === "number" || /^\d+(\.\d+)?$/.test(String(v).trim())) {
+      const n = Number(v);
+      if (n > 1e12) return n;
+      if (n > 1e9) return n * 1000;
+      return null;
+    }
+    const t = Date.parse(String(v));
+    return Number.isFinite(t) ? t : null;
+  }
+  function classifyStatus(status, raw) {
+    const s = (String(status || "") + " " + String(raw || "")).toLowerCase();
+    if (/\b(partial|partly|incomplete|degraded)\b/.test(s)) return "partial";
+    if (/\b(error|failed|failure|fail|timeout|timed out|exception|denied|429|500|502|503)\b/.test(s)) return "error";
+    if (/\b(ok|success|succeeded|done|completed|complete|200)\b/.test(s)) return "ok";
+    return status ? String(status).toLowerCase() : "unknown";
+  }
+
+  function normalizeObject(o, index) {
+    if (!o || typeof o !== "object") return normalizeLine(String(o ?? ""), index);
+    const usage = (o.usage && typeof o.usage === "object") ? o.usage : {};
+    const tool = String(pick(o, ["tool","action","name","function","operation"]) ?? "unknown");
+    const prompt = String(pick(o, ["prompt","input","query","task","message","description","label"]) ?? "");
+    const statusRaw = pick(o, ["status","result","outcome","state"]) ?? (o.error ? "error" : "");
+    const cost = num(pick(o, ["cost_usd","cost","price","amount","costUsd","total_cost"]));
+    const points = num(pick(o, ["effort_points","points","effortPoints","effort"]));
+    const model = String(pick(o, ["model","model_name","engine"]) ?? "");
+    const timestamp = parseTime(pick(o, ["timestamp","time","ts","created_at","date"]));
+    let durationMs = num(pick(o, ["duration_ms","durationMs","latency_ms"]));
+    if (!durationMs) {
+      const d = pick(o, ["duration","duration_s","elapsed_s"]);
+      if (d !== undefined) durationMs = num(d) * (String(d).includes("ms") ? 1 : 1000);
+    }
+    const inputTokens = num(pick(o, ["input_tokens","prompt_tokens"]) ?? usage.input_tokens ?? usage.prompt_tokens);
+    const outputTokens = num(pick(o, ["output_tokens","completion_tokens"]) ?? usage.output_tokens ?? usage.completion_tokens);
+    const totalTokens = num(pick(o, ["tokens","total_tokens"]) ?? usage.total_tokens) || (inputTokens + outputTokens);
+    const raw = JSON.stringify(o);
+    return {index,tool,prompt,status:classifyStatus(statusRaw, o.error ? "error" : ""),statusRaw:String(statusRaw || ""),
+      cost,points,model,timestamp,durationMs,inputTokens,outputTokens,totalTokens,raw};
+  }
+
+  function normalizeLine(line, index) {
+    const raw = String(line || "");
+    const dollar = raw.match(/\$\s*([0-9]+(?:\.[0-9]+)?)/);
+    const pointsM = raw.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:effort\s*)?points?\b/i);
+    const iso = raw.match(/\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?/);
+    const durM = raw.match(/([0-9]+(?:\.[0-9]+)?)\s*ms\b/i);
+    const tokM = raw.match(/([0-9,]+)\s*tokens?\b/i);
+    const toolM = raw.match(/\b(search|summarize|classify|plan|fetch|send|pay|read_file|edit_file|run_tests|lookup|translate|render|tool|model|agent)\b/i)
+      || raw.match(/^([A-Za-z][\w-]{1,30})\s*[:|]/);
+    const status = classifyStatus("", raw);
+    let prompt = raw
+      .replace(/\$\s*[0-9]+(?:\.[0-9]+)?/g, "")
+      .replace(iso ? iso[0] : "", "")
+      .replace(/\s+/g, " ").trim();
+    return {index,tool:toolM ? toolM[1].toLowerCase() : "unknown",prompt,status,statusRaw:status,
+      cost:dollar ? Number(dollar[1]) : 0,points:pointsM ? Number(pointsM[1]) : 0,model:"",
+      timestamp:iso ? parseTime(iso[0]) : null,durationMs:durM ? Number(durM[1]) : 0,
+      inputTokens:0,outputTokens:0,totalTokens:tokM ? num(tokM[1]) : 0,raw};
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i], next = text[i + 1];
+      if (inQuotes) {
+        if (c === '"' && next === '"') { field += '"'; i++; }
+        else if (c === '"') inQuotes = false;
+        else field += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && next === "\n") i++;
+        row.push(field); field = "";
+        if (row.some(v => String(v).trim() !== "")) rows.push(row);
+        row = [];
+      } else field += c;
+    }
+    row.push(field);
+    if (row.some(v => String(v).trim() !== "")) rows.push(row);
+    if (rows.length < 2) return null;
+    const headers = rows[0].map(h => String(h).trim().toLowerCase().replace(/\s+/g, "_"));
+    const known = ["tool","action","name","prompt","input","query","task","message","status","result","cost_usd","cost","price","amount","effort_points","points","timestamp","time","duration_ms","duration","tokens","model"];
+    if (!headers.some(h => known.includes(h))) return null;
+    return rows.slice(1).map((r, i) => {
+      const o = {};
+      headers.forEach((h, j) => { o[h] = r[j] ?? ""; });
+      return normalizeObject(o, i);
+    });
+  }
+
+  function parseEntries(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return [];
+    try {
+      const parsed = JSON.parse(clean);
+      if (Array.isArray(parsed)) return parsed.map((o, i) => normalizeObject(o, i));
+      if (parsed && typeof parsed === "object") {
+        const arr = parsed.entries || parsed.logs || parsed.calls || parsed.data;
+        if (Array.isArray(arr)) return arr.map((o, i) => normalizeObject(o, i));
+        return [normalizeObject(parsed, 0)];
+      }
+    } catch (e) { /* fall through */ }
+    const csv = parseCSV(clean);
+    if (csv) return csv;
+    return clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((line, i) => {
+      try { return normalizeObject(JSON.parse(line), i); }
+      catch (e) { return normalizeLine(line, i); }
+    });
+  }
+
+  function keyOf(e) {
+    return (e.tool + "|" + e.prompt + "|" + e.status).toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  const ALLOWLIST_RE = /(poll|polling|health[_ -]?check|heartbeat|monitor|status[_ -]?check|check[_ -]?status|job[_ -]?status|wait[_ -]?for|watch[_ -]?job|ping)/i;
+  function isAllowlistedRepeat(e) {
+    return ALLOWLIST_RE.test(String(e.tool || "") + " " + String(e.prompt || ""));
+  }
+  function keyNoStatus(e) {
+    return (e.tool + "|" + e.prompt).toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function unitOf(entries) {
+    if (entries.some(e => e.cost > 0)) return "usd";
+    if (entries.some(e => e.points > 0)) return "points";
+    return "calls";
+  }
+  function valueOf(e, unit) {
+    if (unit === "usd") return e.cost || 0;
+    if (unit === "points") return e.points || 0;
+    return 1;
+  }
+  function fmt(value, unit) {
+    const n = Number(value || 0);
+    if (unit === "usd") return "$" + n.toFixed(2);
+    if (unit === "points") return (Math.round(n * 100) / 100).toString() + " pts";
+    return Math.round(n).toString() + " calls";
+  }
+
+  function analyze(entries, opts) {
+    const allowlist = !opts || opts.allowlist !== false;
+    const unit = unitOf(entries);
+    const enriched = entries.map((e, i) => ({...e, index:i, value:valueOf(e, unit), key:keyOf(e), keyNoStatus:keyNoStatus(e), allowlisted:allowlist && isAllowlistedRepeat(e)}));
+    const total = enriched.reduce((s, e) => s + e.value, 0);
+    const groupsMap = new Map();
+    enriched.forEach(e => {
+      if (!groupsMap.has(e.key)) groupsMap.set(e.key, {key:e.key,tool:e.tool,prompt:e.prompt,status:e.status,model:e.model,allowlisted:!!e.allowlisted,
+        count:0,total:0,extraValue:0,first:e.index,last:e.index,firstValue:e.value});
+      const g = groupsMap.get(e.key);
+      if (g.count >= 1) g.extraValue += e.value;
+      g.count++; g.total += e.value; g.last = e.index;
+      e.groupCount = 0; // filled below
+    });
+    const groups = [...groupsMap.values()].map(g => ({...g, unitValue:g.count ? g.total / g.count : 0}))
+      .sort((a, b) => b.total - a.total);
+    const groupByKey = new Map(groups.map(g => [g.key, g]));
+    let seen = new Set();
+    enriched.forEach(e => {
+      e.groupCount = groupByKey.get(e.key).count;
+      e.isDuplicateExtra = seen.has(e.key) && !e.allowlisted;
+      seen.add(e.key);
+    });
+    const dupGroups = groups.filter(g => g.count > 1 && !g.allowlisted);
+    const allowlistedGroups = groups.filter(g => g.count > 1 && g.allowlisted);
+    const allowlistedExtra = allowlistedGroups.reduce((sum, g) => sum + g.count - 1, 0);
+    const dupExtra = dupGroups.reduce((s, g) => s + g.count - 1, 0);
+    const dupValue = dupGroups.reduce((s, g) => s + g.extraValue, 0);
+    const errors = enriched.filter(e => e.status === "error");
+    const partials = enriched.filter(e => e.status === "partial");
+    const errorValue = errors.reduce((s, e) => s + e.value, 0);
+    let runs = 0, maxRun = enriched.length ? 1 : 0, runLen = 1;
+    for (let i = 1; i <= enriched.length; i++) {
+      if (i < enriched.length && !enriched[i].allowlisted && enriched[i].key === enriched[i - 1].key) runLen++;
+      else { if (runLen > 1) runs++; maxRun = Math.max(maxRun, runLen); runLen = 1; }
+    }
+    const expensive = [...enriched].sort((a, b) => b.value - a.value).slice(0, 5);
+    function breakdown(field) {
+      const m = new Map();
+      enriched.forEach(e => {
+        const k = String(e[field] || "—");
+        if (!m.has(k)) m.set(k, {label:k,count:0,total:0});
+        const r = m.get(k); r.count++; r.total += e.value;
+      });
+      return [...m.values()].sort((a, b) => b.total - a.total);
+    }
+    const hasTime = enriched.some(e => e.timestamp);
+    let timeline;
+    if (hasTime) {
+      const timed = enriched.filter(e => e.timestamp);
+      const min = Math.min(...timed.map(e => e.timestamp)), max = Math.max(...timed.map(e => e.timestamp));
+      const buckets = Array.from({length:12}, (_, i) => ({label:"bucket " + (i + 1),value:0,errors:0,count:0}));
+      timed.forEach(e => {
+        const idx = max === min ? 0 : Math.min(11, Math.floor((e.timestamp - min) / (max - min) * 12));
+        buckets[idx].value += e.value; buckets[idx].count++;
+        if (e.status === "error") buckets[idx].errors++;
+      });
+      timeline = {kind:"time",buckets:buckets.filter(b => b.count > 0),min,max};
+    } else {
+      timeline = {kind:"sequence",buckets:enriched.map(e => ({label:"#" + (e.index + 1),value:e.value,
+        errors:e.status === "error" ? 1 : 0,partial:e.status === "partial" ? 1 : 0,
+        duplicateExtra:!!e.isDuplicateExtra,count:1}))};
+    }
+    const dupShare = total ? dupValue / total : 0;
+    const errorShare = total ? errorValue / total : 0;
+    const errorRate = enriched.length ? errors.length / enriched.length : 0;
+    const repeatRiskScore = Math.min(100, Math.round(50 * dupShare + 30 * errorShare + 20 * errorRate));
+    const findings = [];
+    dupGroups.slice(0, 6).forEach(g => {
+      const share = total ? g.total / total : 0;
+      findings.push({code:"duplicate",severity:(g.count >= 5 || share >= 0.2) ? "high" : (g.count >= 3 || share >= 0.08 ? "medium" : "low"),
+        tool:g.tool,prompt:g.prompt,status:g.status,count:g.count,total:g.total,extraValue:g.extraValue,share});
+    });
+    if (errors.length) findings.push({code:"errors",severity:errorRate >= 0.3 ? "high" : errorRate >= 0.12 ? "medium" : "low",
+      count:errors.length,total:errorValue,share:errorShare,rate:errorRate});
+    if (partials.length) findings.push({code:"partial",severity:"medium",count:partials.length,
+      total:partials.reduce((s, e) => s + e.value, 0)});
+    if (runs) findings.push({code:"runs",severity:maxRun >= 5 ? "high" : maxRun >= 3 ? "medium" : "low",count:runs,maxRun});
+    if (expensive.length && total && expensive[0].value / total >= 0.3)
+      findings.push({code:"expensive",severity:"medium",tool:expensive[0].tool,prompt:expensive[0].prompt,
+        total:expensive[0].value,share:expensive[0].value / total});
+    if (allowlistedExtra) findings.push({code:"allowlisted",severity:"low",count:allowlistedExtra,groups:allowlistedGroups.length});
+    if (!findings.length) findings.push({code:"clean",severity:"low"});
+    const recommendations = [];
+    if (errors.length || runs) recommendations.push({code:"stopRule",evidence:{errors:errors.length,runs,maxRun}});
+    if (errors.length) recommendations.push({code:"backoff",evidence:{errors:errors.length,errorValue}});
+    if (dupExtra) recommendations.push({code:"dedupe",evidence:{dupExtra,dupValue}});
+    if (total) recommendations.push({code:"budget",evidence:{total,suggestedCap:Math.max(...enriched.map(e => e.value), 0)}});
+    const byModel = breakdown("model").filter(r => r.label !== "—");
+    if (byModel.length > 1) recommendations.push({code:"model",evidence:{models:byModel.length,
+      topModel:byModel[0].label,topTotal:byModel[0].total}});
+    if (!recommendations.length) recommendations.push({code:"keepLogging",evidence:{entries:enriched.length}});
+    return {unit,entries:enriched,total,count:enriched.length,groups,dupGroups,dupExtra,dupValue,
+      errorCount:errors.length,errorValue,partialCount:partials.length,
+      partialValue:partials.reduce((s, e) => s + e.value, 0),runs,maxRun,expensive,
+      byTool:breakdown("tool"),byModel,byStatus:breakdown("status"),timeline,
+      repeatRiskScore,wasteScore:repeatRiskScore,allowlistedExtra,allowlistedGroups,dupShare,errorShare,errorRate,findings,recommendations,
+      totalTokens:enriched.reduce((s, e) => s + (e.totalTokens || 0), 0),
+      totalDurationMs:enriched.reduce((s, e) => s + (e.durationMs || 0), 0)};
+  }
+
+  function simulate(entries, opts) {
+    const unit = unitOf(entries);
+    const maxRetries = Math.max(0, Math.floor(Number(opts?.maxRetries ?? 2)));
+    const suppress = !!opts?.suppressDupAfterSuccess;
+    const cap = Math.max(0, Number(opts?.cap ?? 0));
+    const allowlist = !opts || opts.allowlist !== false;
+    const counts = new Map(), succeededExact = new Set();
+    let original = 0, remaining = 0, skipped = 0, capped = 0, protectedAllowlisted = 0;
+    entries.forEach((raw, i) => {
+      const e = {...raw, index:i, value:valueOf(raw, unit), key:keyOf(raw), allowlisted:allowlist && isAllowlistedRepeat(raw)};
+      original += e.value;
+      const seenCount = counts.get(e.key) || 0;
+      if (e.allowlisted && seenCount >= 1) protectedAllowlisted++;
+      const overRetry = !e.allowlisted && seenCount >= maxRetries + 1;
+      const dupAfterSuccess = !e.allowlisted && suppress && e.status === "ok" && succeededExact.has(e.key);
+      counts.set(e.key, seenCount + 1);
+      if (e.status === "ok") succeededExact.add(e.key);
+      if (overRetry || dupAfterSuccess) { skipped++; return; }
+      let v = e.value;
+      if (cap > 0 && v > cap) { capped++; v = cap; }
+      remaining += v;
+    });
+    return {unit,original,remaining,avoidable:original - remaining,skipped,capped,protectedAllowlisted,maxRetries,suppress,cap,allowlist};
+  }
+
+  function sampleText(name) {
+    return (SAMPLES[name] || []).map(x => JSON.stringify(x)).join("\n");
+  }
+
+  return {BRAND_EMAIL,SAMPLES,redactText,parseEntries,parseCSV,normalizeObject,normalizeLine,
+    classifyStatus,keyOf,isAllowlistedRepeat,unitOf,valueOf,fmt,analyze,simulate,sampleText};
+})();
+if (typeof globalThis !== "undefined") globalThis.AgentBillCore = AgentBillCore;
+</script>
+<script id="ui">
+"use strict";
+const C = globalThis.AgentBillCore;
+const $ = id => document.getElementById(id);
+let lang = "en";
+let current = null;       // analysis result
+let currentEntries = [];
+let currentSample = "";
+let evidenceFilter = "all";
+
+const I18N = {
+en:{eyebrow:"Free local demo",title:'Where did your agent\'s <span class="gold">money</span> actually go?',
+lede:"Paste a past AI agent log. See repeated calls — check why — plus retry runs, errors and expensive calls. A repeat is a flag to review, not proof of waste.",proofH:"What our own proof test showed",proofP:"On a deliberately hard synthetic set (30 scenarios, 145 entries), only 34.48% of flagged repeat-extra entries were true waste, and a blind stop rule would have broken 10 of 28 successful scenarios. Polling, monitoring and re-reads after edits can be legitimate. That is why this tool says “repeated — check why”, never “proven waste”.",allowlistToggle:"Allowlist polling / monitoring / status-check repeats (do not flag them as waste)",
+badgeLocal:"local — nothing is uploaded",badgeFormats:"JSON · JSONL · CSV · plain log lines",badgeNoKey:"No account · no API key · works offline",
+privacyH:"Private by design",privacyP:"This page runs entirely in your browser. Your log is never uploaded, stored, or sent anywhere. Still: do not paste secrets, credentials, or customer data into any tool — including this one. Use the redaction button below first if a log may contain sensitive text.",
+inputH:"1 · Add a past agent log",inputP:"Paste below, drop a file, or pick one (.json, .jsonl, .csv, .txt, .log). Cost is read from cost_usd / cost / price / amount, effort from effort_points / points, plus model, status, timestamp, duration and token fields when present.",
+dropStrong:"Drag & drop a log file here",dropSpan:"or click to choose a file — it is read locally, never uploaded",
+samplesH:"Or try a labeled DEMO sample",sInvoiceT:"Invoice search loop",sInvoiceD:"The same failed search 4 times, plus repeated summaries.",
+sCodingT:"Coding-agent retry loop",sCodingD:"Build, test, edit — the same failure retried with timestamps and tokens.",
+sSupportT:"Support agent",sSupportD:"Repeated lookups and refund checks across two models.",
+sSelfT:"Agent self-audit: making a video",sSelfD:"28 anonymous actions in effort points — no invented dollars.",
+logLabel:"Agent log",inputHelp:"One JSON object per line, a JSON array, CSV with headers, or plain lines with a dollar amount all work.",
+analyze:"Analyze locally",redactInput:"Redact sensitive text in the box",clear:"Clear",
+redactToggle:"Mask emails, keys, phones & URL queries in results and exports",
+reportH:"2 · Your bill autopsy",scoreH:"Repeat-risk score",scoreOf:"of 100",
+scoreP:"A transparent heuristic, not proof of waste and not a grade from a black box. It uses non-allowlisted repeat share, error share, and error rate from this log:",
+chartH:"Value over the run",legendNormal:"Normal",legendDup:"Repeated extra — check why",legendErr:"Error",legendPartial:"Partial",
+findingsH:"Findings, with evidence",expensiveH:"Most expensive single calls",
+thValue:"Value",thCall:"Call",thStatus:"Status",thCount:"Count",thUnit:"Unit value",thTotal:"Total",thRange:"First–last #",
+simH:"3 · Simulate a stop rule",simP:"What would this same log have cost with guardrails? Estimate only, not guaranteed savings — and a blind stop rule can break successful runs. In our synthetic proof it broke 10 of 28 successful scenarios, so allowlist polling/monitoring first.",
+simRetries:"Max retries per identical call",simRetriesD:"0 means: try once, then stop and report.",
+simSuppress:"Suppress exact repeats after the first success (allowlisted repeats are protected)",simSuppressD:"Consider caching only after confirming the repeat is not polling, monitoring, a re-read after an edit, or a needed side effect.",
+simCap:"Per-call value cap",simCapD:"0 = no cap. The slider is a percentage of the most expensive call.",
+recH:"Recommendations tied to your numbers",evidenceH:"Evidence table",
+evidenceP:"Every repeated or failed group, so you can check the math yourself.",
+fAll:"All groups",fDup:"Repeated",fErr:"Errors",fExp:"Most expensive",
+exportH:"4 · Export the report",exportP:"Exports are generated locally. Review before sharing — even redacted reports can reveal how your system works.",
+copyMd:"Copy Markdown report",copyJson:"Copy agent-readable JSON",dlJson:"Download JSON",dlCsv:"Download CSV findings",dlHtml:"Download HTML report",
+reviewCondition:"Free use is conditional on an honest review — positive or negative. Tell us what worked, what did not, and what to improve: usgrowthoffers@proton.me. We want your real opinion to improve the product, not a positive review.",
+limits:"Deterministic local analysis of the log you provide. A repeat is not proof of waste. No savings are guaranteed. Not financial, legal, or security advice. Code and copy were created with AI assistance; review outputs before acting on them.",
+footer:"Agent Bill Autopsy · Free local proof demo · Sample data is DEMO only · No customers, revenue, or savings are claimed.",
+loadedSample:n=>`Loaded DEMO sample: ${n}. Press Analyze.`,loadedFile:n=>`Loaded file locally: ${n}. Press Analyze.`,
+noEntries:"No entries found. Paste a log or load a DEMO sample first.",
+analyzed:n=>`Analyzed ${n} entries locally. Nothing was uploaded.`,
+redacted:"Sensitive-looking text in the box was masked. Review it before analyzing.",
+copied:"Copied to clipboard.",downloaded:"Download started.",copyFailed:"Copy failed in this browser — use a download instead.",
+unitUsd:"Unit: US dollars from cost fields in the log.",unitPoints:"Unit: effort points from the log — no dollar value was invented.",
+unitCalls:"Unit: calls (the log had no cost or effort fields, so each entry counts as 1).",
+mTotal:"Total value",mEntries:"Log entries",mDupExtra:"Repeated extra calls — check why",mDupValue:"Repeated extra value (not proven waste)",
+mErrors:"Error entries",mErrorValue:"Error value",mRuns:"Consecutive retry runs",mPartial:"Partial entries",
+mTokens:"Total tokens",mDuration:"Total duration",
+scoreExplain:(d,e,r)=>`Non-allowlisted repeat share ${d}, error-value share ${e}, error rate ${r}. Heuristic only.`,
+chartTime:"Grouped by timestamp into time buckets.",chartSeq:"No timestamps found, so bars follow log order, one bar per entry.",
+byTool:"By tool",byModel:"By model",byStatus:"By status",
+simOriginal:"Original value",simRemaining:"With guardrails (estimate)",simAvoidable:"Estimated value skipped (not proven savings)",simSkipped:"Calls skipped / capped",
+simNote:(s,c)=>`Estimate only: ${s} calls would be skipped and ${c} capped on this past log. Warning: a blind stop rule can break successful runs — in our hard synthetic proof it broke 10 of 28 successful scenarios. Allowlisted polling/monitoring repeats are protected when the toggle is on.`,
+sev:{high:"High",medium:"Medium",low:"Low"},
+fDuplicate:(g,f)=>`Repeated — check why: ${g.count}× ${g.tool} — “${g.prompt}” (${g.status}). Group total ${f(g.total)}; extra repeats ${f(g.extraValue)}. This is not proof of waste: polling, monitoring, re-reads after edits, backoff, sampling, or side effects can be legitimate.`,
+fErrors:(g,f)=>`${g.count} error entries (${Math.round(g.rate*100)}% of the log), worth ${f(g.total)}. Check whether retries had a stop rule, backoff, and a budget cap.`,
+fPartial:g=>`${g.count} partial entries. Partial results often trigger a full-price redo — decide in advance when partial is good enough.`,
+fRuns:g=>`${g.count} consecutive repeat runs; the longest identical run was ${g.maxRun} in a row. Check why: it may mean no stop condition fired, or it may be legitimate polling/monitoring.`,
+fExpensive:(g,f)=>`One call dominates: ${g.tool} — “${g.prompt}” at ${f(g.total)} (${Math.round(g.share*100)}% of the total). Cap or split calls like this.`,
+fClean:"No non-allowlisted repeats, consecutive repeat runs, or errors found in this log. Either the guardrails work, or the log is missing cost/status fields.",fAllowlisted:g=>`${g.count} allowlisted polling/monitoring/status-check repeat-extra calls in ${g.groups} group(s) were not flagged as waste. Turn the allowlist toggle off to see them as repeats.`,
+recStopRule:e=>["Add a stop rule with an allowlist",`After a small number of identical failures, stop and report — but allowlist polling, monitoring, status checks, and needed side effects first, or the rule can break successful runs. Evidence: ${e.errors} errors, ${e.runs} consecutive runs, longest run ${e.maxRun}.`],
+recBackoff:(e,f)=>["Back off between retries",`Wait longer after each failure (for example 5s, 20s, 60s) and cap total retry time. Evidence: ${e.errors} errors worth ${f(e.errorValue)}.`],
+recDedupe:(e,f)=>["Review repeats before caching",`Only cache/dedupe after confirming a repeat is not polling, monitoring, a re-read after an edit, sampling/voting, or a needed side effect. Evidence: ${e.dupExtra} repeated extra calls worth ${f(e.dupValue)} — flagged for review, not proven waste.`],
+recBudget:(e,f)=>["Set a per-run budget cap",`Stop or ask a human when a run passes a set value. This log totaled ${f(e.total)}; the priciest single call was ${f(e.suggestedCap)}.`],
+recModel:(e,f)=>["Check the expensive model",`${e.models} models appear; ${e.topModel} accounts for ${f(e.topTotal)}. As a suggestion only, test whether a cheaper model passes your own checks for the routine calls.`],
+recKeep:()=>["Keep logging cost and status","This log looks clean. Keep recording tool, status, and cost per call so the next spike is explainable."],
+searchPh:"Search…",noRows:"No groups match this filter.",
+exportTitle:"Agent Bill Autopsy report"},
+he:{eyebrow:"דמו חינמי מקומי",title:'לאן <span class="gold">הכסף</span> של הסוכן שלך באמת הלך?',
+lede:"מדביקים יומן עבר של סוכן AI. רואים קריאות שחזרו — לבדוק למה — וגם רצפי חזרה, שגיאות וקריאות יקרות. חזרה היא סימן לבדיקה, לא הוכחת בזבוז.",proofH:"מה מבחן ההוכחה שלנו הראה",proofP:"בסט סינתטי קשה במכוון (30 תרחישים, 145 שורות), רק 34.48% מהחזרות הנוספות שסומנו היו באמת בזבוז, וכלל עצירה עיוור היה שובר 10 מתוך 28 תרחישים מוצלחים. בדיקת מצב חוזרת, ניטור וקריאה מחדש אחרי עריכה יכולים להיות תקינים. לכן הכלי אומר ״חזרה — לבדוק למה״, לא ״בזבוז מוכח״.",allowlistToggle:"רשימת היתר לחזרות בדיקת־מצב / ניטור / בדיקת סטטוס (לא לסמן כבזבוז)",
+badgeLocal:"מקומי — שום דבר לא עולה לשרת",badgeFormats:"JSON · JSONL · CSV · שורות יומן רגילות",badgeNoKey:"בלי חשבון · בלי מפתח · עובד בלי אינטרנט",
+privacyH:"פרטי מהיסוד",privacyP:"העמוד הזה רץ כולו בדפדפן שלך. היומן לא עולה, לא נשמר ולא נשלח לשום מקום. ובכל זאת: לא מדביקים סודות, סיסמאות או נתוני לקוחות בשום כלי — גם לא כאן. אם ביומן עלול להיות טקסט רגיש, קודם לוחצים על כפתור ההסתרה למטה.",
+inputH:"1 · מוסיפים יומן עבר של סוכן",inputP:"מדביקים למטה, גוררים קובץ או בוחרים קובץ (json, jsonl, csv, txt, log). עלות נקראת משדות cost_usd / cost / price / amount, מאמץ משדות effort_points / points, וגם מודל, סטטוס, זמן, משך וטוקנים כשיש.",
+dropStrong:"גוררים לכאן קובץ יומן",dropSpan:"או לוחצים לבחירת קובץ — הוא נקרא מקומית ולא עולה לשום מקום",
+samplesH:"או מנסים דוגמה מסומנת DEMO",sInvoiceT:"לולאת חיפוש חשבונית",sInvoiceD:"אותו חיפוש נכשל 4 פעמים, ועוד סיכומים חוזרים.",
+sCodingT:"לולאת חזרה של סוכן קוד",sCodingD:"בנייה, בדיקה, תיקון — אותו כשל חוזר, עם זמנים וטוקנים.",
+sSupportT:"סוכן תמיכה",sSupportD:"בדיקות חוזרות של הזמנה והחזר, בשני מודלים.",
+sSelfT:"בדיקה עצמית של סוכן: הכנת סרטון",sSelfD:"28 פעולות אנונימיות בנקודות מאמץ — בלי דולרים מומצאים.",
+logLabel:"יומן הסוכן",inputHelp:"אובייקט JSON בכל שורה, מערך JSON, CSV עם כותרות או שורות רגילות עם סכום בדולרים — הכול עובד.",
+analyze:"בדוק מקומית",redactInput:"הסתר טקסט רגיש בתיבה",clear:"נקה",
+redactToggle:"הסתר מיילים, מפתחות, טלפונים ושאילתות קישור בתוצאות ובייצוא",
+reportH:"2 · ניתוח החשבון שלך",scoreH:"ציון סיכון חזרה",scoreOf:"מתוך 100",
+scoreP:"חישוב שקוף, לא הוכחת בזבוז ולא ציון מקופסה שחורה. הוא משתמש בחלק החזרות שאינן ברשימת ההיתר, בחלק השגיאות ובשיעור השגיאות מהיומן הזה:",
+chartH:"ערך לאורך הריצה",legendNormal:"רגיל",legendDup:"חזרה נוספת — לבדוק למה",legendErr:"שגיאה",legendPartial:"חלקי",
+findingsH:"ממצאים, עם ראיות",expensiveH:"הקריאות הבודדות היקרות ביותר",
+thValue:"ערך",thCall:"קריאה",thStatus:"סטטוס",thCount:"כמות",thUnit:"ערך יחידה",thTotal:"סך הכול",thRange:"ראשון–אחרון #",
+simH:"3 · מדמים כלל עצירה",simP:"כמה היה עולה אותו יומן עם הגנות? הערכה בלבד, לא חיסכון מובטח — וכלל עצירה עיוור יכול לשבור ריצות מוצלחות. במבחן הסינתטי שלנו הוא שבר 10 מתוך 28 תרחישים מוצלחים, אז קודם שמים בדיקת־מצב וניטור ברשימת היתר.",
+simRetries:"מקסימום חזרות על אותה קריאה",simRetriesD:"0 אומר: מנסים פעם אחת, עוצרים ומדווחים.",
+simSuppress:"דלג על חזרות מדויקות אחרי הצלחה ראשונה (חזרות ברשימת היתר מוגנות)",simSuppressD:"שוקלים שמירת תוצאה רק אחרי שמוודאים שהחזרה אינה בדיקת־מצב, ניטור, קריאה מחדש אחרי עריכה או פעולה נחוצה.",
+simCap:"תקרה לערך של קריאה אחת",simCapD:"0 = בלי תקרה. המחוון הוא אחוז מהקריאה היקרה ביותר.",
+recH:"המלצות שקשורות למספרים שלך",evidenceH:"טבלת ראיות",
+evidenceP:"כל קבוצה חוזרת או נכשלת, כדי שתוכל לבדוק את החשבון בעצמך.",
+fAll:"כל הקבוצות",fDup:"חזרות",fErr:"שגיאות",fExp:"היקרות ביותר",
+exportH:"4 · מייצאים את הדוח",exportP:"הייצוא נוצר מקומית. בודקים לפני שמשתפים — גם דוח מוסתר יכול לגלות איך המערכת שלך עובדת.",
+copyMd:"העתק דוח Markdown",copyJson:"העתק JSON קריא לסוכן",dlJson:"הורד JSON",dlCsv:"הורד ממצאי CSV",dlHtml:"הורד דוח HTML",
+reviewCondition:"השימוש החינמי מותנה בחוות דעת כנה — חיובית או שלילית. ספרו מה עבד, מה לא עבד ומה לשפר: usgrowthoffers@proton.me. אנחנו רוצים את הדעה האמיתית שלכם כדי לשפר את המוצר, לא חוות דעת חיובית.",
+limits:"ניתוח מקומי קבוע של היומן שסיפקת. חזרה אינה הוכחת בזבוז. אין הבטחת חיסכון. זה לא ייעוץ כספי, משפטי או אבטחתי. הקוד והטקסט נוצרו בעזרת AI; בודקים תוצאות לפני שפועלים לפיהן.",
+footer:"Agent Bill Autopsy · דמו הוכחה חינמי מקומי · נתוני הדוגמה הם DEMO בלבד · לא נטענים לקוחות, הכנסה או חיסכון.",
+loadedSample:n=>`נטענה דוגמת DEMO: ${n}. לוחצים על בדיקה.`,loadedFile:n=>`הקובץ נטען מקומית: ${n}. לוחצים על בדיקה.`,
+noEntries:"לא נמצאו שורות. מדביקים יומן או טוענים דוגמת DEMO.",
+analyzed:n=>`נותחו ${n} שורות מקומית. שום דבר לא עלה לשרת.`,
+redacted:"טקסט שנראה רגיש בתיבה הוסתר. בודקים אותו לפני הבדיקה.",
+copied:"הועתק.",downloaded:"ההורדה התחילה.",copyFailed:"ההעתקה נכשלה בדפדפן הזה — משתמשים בהורדה.",
+unitUsd:"יחידה: דולרים משדות העלות ביומן.",unitPoints:"יחידה: נקודות מאמץ מהיומן — לא הומצא ערך בדולרים.",
+unitCalls:"יחידה: קריאות (ביומן לא היו שדות עלות או מאמץ, אז כל שורה נספרת כ־1).",
+mTotal:"ערך כולל",mEntries:"שורות יומן",mDupExtra:"קריאות חזרה נוספות — לבדוק למה",mDupValue:"ערך חזרות נוספות (לא בזבוז מוכח)",
+mErrors:"שורות שגיאה",mErrorValue:"ערך שגיאות",mRuns:"רצפי חזרה רצופים",mPartial:"שורות חלקיות",
+mTokens:"סך טוקנים",mDuration:"סך משך",
+scoreExplain:(d,e,r)=>`חלק חזרות שאינן ברשימת היתר ${d}, חלק ערך שגיאות ${e}, שיעור שגיאות ${r}. חישוב משוער בלבד.`,
+chartTime:"מקובץ לפי זמן לקבוצות זמן.",chartSeq:"לא נמצאו זמנים, אז העמודות לפי סדר היומן, עמודה לכל שורה.",
+byTool:"לפי כלי",byModel:"לפי מודל",byStatus:"לפי סטטוס",
+simOriginal:"ערך מקורי",simRemaining:"עם הגנות (הערכה)",simAvoidable:"ערך משוער שידולג (לא חיסכון מוכח)",simSkipped:"קריאות שדולגו / נחתכו",
+simNote:(s,c)=>`הערכה בלבד: ${s} קריאות היו מדולגות ו־${c} נחתכות ביומן שעבר. אזהרה: כלל עצירה עיוור יכול לשבור ריצות מוצלחות — במבחן הסינתטי הקשה שלנו הוא שבר 10 מתוך 28 תרחישים מוצלחים. חזרות בדיקת־מצב/ניטור ברשימת היתר מוגנות כשהמתג דולק.`,
+sev:{high:"גבוה",medium:"בינוני",low:"נמוך"},
+fDuplicate:(g,f)=>`חזרה — לבדוק למה: ${g.count} פעמים ${g.tool} — “${g.prompt}” (${g.status}). סך הקבוצה ${f(g.total)}; חזרות נוספות ${f(g.extraValue)}. זו לא הוכחת בזבוז: בדיקת־מצב, ניטור, קריאה מחדש אחרי עריכה, המתנה, דגימה או פעולה נחוצה יכולים להיות תקינים.`,
+fErrors:(g,f)=>`${g.count} שורות שגיאה (${Math.round(g.rate*100)}% מהיומן), בערך ${f(g.total)}. בודקים אם לחזרות היו כלל עצירה, המתנה ותקרת תקציב.`,
+fPartial:g=>`${g.count} שורות חלקיות. תוצאה חלקית גורמת לרוב לעבודה מחדש במחיר מלא — מחליטים מראש מתי חלקי מספיק.`,
+fRuns:g=>`${g.count} רצפי חזרה רצופים; הרצף הארוך ביותר היה ${g.maxRun} פעמים ברצף. לבדוק למה: ייתכן שלא הופעל תנאי עצירה, וייתכן שזו בדיקת־מצב או ניטור תקינים.`,
+fExpensive:(g,f)=>`קריאה אחת שולטת: ${g.tool} — “${g.prompt}” בערך ${f(g.total)} (${Math.round(g.share*100)}% מהסך). שמים תקרה או מפצלים קריאות כאלה.`,
+fClean:"לא נמצאו חזרות שאינן ברשימת היתר, רצפי חזרה או שגיאות ביומן הזה. או שההגנות עובדות, או שחסרים ביומן שדות עלות וסטטוס.",fAllowlisted:g=>`${g.count} קריאות חזרה נוספות של בדיקת־מצב/ניטור/סטטוס ברשימת היתר ב־${g.groups} קבוצות לא סומנו כבזבוז. מכבים את מתג רשימת ההיתר כדי לראות אותן כחזרות.`,
+recStopRule:e=>["מוסיפים כלל עצירה עם רשימת היתר",`אחרי מספר קטן של כשלונות זהים עוצרים ומדווחים — אבל קודם שמים בדיקת־מצב, ניטור, בדיקות סטטוס ופעולות נחוצות ברשימת היתר, אחרת הכלל יכול לשבור ריצות מוצלחות. ראיות: ${e.errors} שגיאות, ${e.runs} רצפים רצופים, רצף ארוך ביותר ${e.maxRun}.`],
+recBackoff:(e,f)=>["מחכים יותר בין חזרות",`ממתינים יותר אחרי כל כשל (למשל 5, 20, 60 שניות) ומגבילים זמן חזרה כולל. ראיות: ${e.errors} שגיאות בערך ${f(e.errorValue)}.`],
+recDedupe:(e,f)=>["בודקים חזרות לפני שמירת תוצאות",`שומרים/מונעים חזרה רק אחרי שמוודאים שהיא אינה בדיקת־מצב, ניטור, קריאה מחדש אחרי עריכה, דגימה/הצבעה או פעולה נחוצה. ראיות: ${e.dupExtra} קריאות חזרה נוספות בערך ${f(e.dupValue)} — מסומנות לבדיקה, לא בזבוז מוכח.`],
+recBudget:(e,f)=>["קובעים תקרת תקציב לריצה",`עוצרים או שואלים אדם כשריצה עוברת ערך קבוע. היומן הזה הסתכם ב־${f(e.total)}; הקריאה היקרה ביותר הייתה ${f(e.suggestedCap)}.`],
+recModel:(e,f)=>["בודקים את המודל היקר",`מופיעים ${e.models} מודלים; ${e.topModel} הוא ${f(e.topTotal)}. כהצעה בלבד, בודקים אם מודל זול יותר עובר את הבדיקות שלך בקריאות הרגילות.`],
+recKeep:()=>["ממשיכים לרשום עלות וסטטוס","היומן נראה נקי. ממשיכים לרשום כלי, סטטוס ועלות לכל קריאה כדי שהקפיצה הבאה תהיה מוסברת."],
+searchPh:"חיפוש…",noRows:"אין קבוצות שמתאימות לסינון הזה.",
+exportTitle:"דוח Agent Bill Autopsy"}
+};
+const T = () => I18N[lang];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const maybeRedact = s => $("redactToggle").checked ? C.redactText(s) : String(s ?? "");
+const fmt = v => current ? C.fmt(v, current.unit) : String(v);
+const pct = x => Math.round((x || 0) * 100) + "%";
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+  $("langEn").setAttribute("aria-pressed", String(lang === "en"));
+  $("langHe").setAttribute("aria-pressed", String(lang === "he"));
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = T()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { const v = T()[el.dataset.i18nHtml]; if (typeof v === "string") el.innerHTML = v; });
+  $("evidenceSearch").placeholder = T().searchPh;
+  if (current) renderAll();
+}
+$("langEn").onclick = () => { lang = "en"; applyLang(); };
+$("langHe").onclick = () => { lang = "he"; applyLang(); };
+
+document.querySelectorAll("[data-sample]").forEach(btn => {
+  btn.onclick = () => {
+    currentSample = btn.dataset.sample;
+    $("input").value = C.sampleText(currentSample);
+    $("inputStatus").textContent = T().loadedSample(btn.querySelector("b").textContent);
+    analyzeNow();
+  };
+});
+const drop = $("drop"), fileInput = $("file");
+drop.onclick = () => fileInput.click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } };
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("drag"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("drag"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readFile(f); });
+fileInput.onchange = () => { if (fileInput.files[0]) readFile(fileInput.files[0]); };
+function readFile(f) {
+  const reader = new FileReader();
+  reader.onload = () => { $("input").value = String(reader.result || ""); currentSample = "";
+    $("inputStatus").textContent = T().loadedFile(f.name); analyzeNow(); };
+  reader.readAsText(f);
+}
+$("clear").onclick = () => { $("input").value = ""; current = null; currentEntries = []; currentSample = "";
+  $("results").hidden = true; $("inputStatus").textContent = ""; };
+$("redactInput").onclick = () => { $("input").value = C.redactText($("input").value);
+  $("inputStatus").textContent = T().redacted; };
+$("analyze").onclick = analyzeNow;
+$("redactToggle").onchange = () => { if (current) renderAll(); };
+$("allowlistToggle").onchange = () => { if (currentEntries.length) analyzeNow(); };
+
+function analyzeNow() {
+  currentEntries = C.parseEntries($("input").value);
+  if (!currentEntries.length) { $("inputStatus").textContent = T().noEntries; $("results").hidden = true; current = null; return; }
+  current = C.analyze(currentEntries, {allowlist:$("allowlistToggle").checked});
+  $("results").hidden = false;
+  $("inputStatus").textContent = T().analyzed(current.count);
+  renderAll();
+  $("results").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function metric(label, value, sub, cls) {
+  return `<div class="metric ${cls || ""}"><small>${esc(label)}</small><b>${esc(value)}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
+}
+function renderAll() {
+  const t = T(), r = current;
+  $("unitNote").textContent = r.unit === "usd" ? t.unitUsd : r.unit === "points" ? t.unitPoints : t.unitCalls;
+  let cards = [
+    metric(t.mTotal, fmt(r.total), "", "gold"),
+    metric(t.mEntries, r.count),
+    metric(t.mDupExtra, r.dupExtra, pct(r.dupShare), r.dupExtra ? "gold" : "green"),
+    metric(t.mDupValue, fmt(r.dupValue)),
+    metric(t.mErrors, r.errorCount, pct(r.errorRate), r.errorCount ? "red" : "green"),
+    metric(t.mErrorValue, fmt(r.errorValue)),
+    metric(t.mRuns, r.runs, "max " + r.maxRun),
+    metric(t.mPartial, r.partialCount, fmt(r.partialValue))
+  ];
+  if (r.totalTokens) cards.push(metric(t.mTokens, r.totalTokens.toLocaleString()));
+  if (r.totalDurationMs) cards.push(metric(t.mDuration, (r.totalDurationMs / 1000).toFixed(1) + "s"));
+  $("metrics").innerHTML = cards.join("");
+  $("scoreRing").style.setProperty("--p", r.repeatRiskScore);
+  $("scoreNum").textContent = r.repeatRiskScore;
+  $("scoreExplain").textContent = t.scoreExplain(pct(r.dupShare), pct(r.errorShare), pct(r.errorRate));
+  renderChart(); renderBreakdowns(); renderFindings(); renderSimulator(); renderRecommendations(); renderEvidence();
+}
+function renderChart() {
+  const r = current, t = T();
+  $("chartNote").textContent = r.timeline.kind === "time" ? t.chartTime : t.chartSeq;
+  const max = Math.max(...r.timeline.buckets.map(b => b.value), 0.0001);
+  $("chart").innerHTML = r.timeline.buckets.map(b => {
+    const cls = b.errors ? "err" : b.partial ? "partial" : b.duplicateExtra ? "dup" : "";
+    const h = Math.max(3, Math.round(b.value / max * 100));
+    return `<div class="bar ${cls}" style="height:${h}%" title="${esc(b.label)}: ${esc(fmt(b.value))}"></div>`;
+  }).join("");
+}
+function breakdownCard(title, rows) {
+  if (!rows.length) return "";
+  const max = Math.max(...rows.map(x => x.total), 0.0001);
+  return `<div class="metric"><small>${esc(title)}</small>` + rows.slice(0, 6).map(x =>
+    `<div style="margin-top:9px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(maybeRedact(x.label))} <span class="muted">×${x.count}</span></span><b style="font-size:15px">${esc(fmt(x.total))}</b></div>
+     <div style="height:7px;background:#22335c;border-radius:4px;margin-top:4px"><div style="height:7px;width:${Math.max(2, x.total / max * 100)}%;background:var(--gold);border-radius:4px"></div></div></div>`).join("") + `</div>`;
+}
+function renderBreakdowns() {
+  const t = T();
+  $("breakdowns").innerHTML = breakdownCard(t.byTool, current.byTool) +
+    breakdownCard(t.byModel, current.byModel) + breakdownCard(t.byStatus, current.byStatus);
+}
+function findingText(g) {
+  const t = T(), safe = {...g, prompt:maybeRedact(g.prompt || ""), tool:maybeRedact(g.tool || "")};
+  if (g.code === "duplicate") return t.fDuplicate(safe, fmt);
+  if (g.code === "allowlisted") return t.fAllowlisted(g);
+  if (g.code === "errors") return t.fErrors(g, fmt);
+  if (g.code === "partial") return t.fPartial(g);
+  if (g.code === "runs") return t.fRuns(g);
+  if (g.code === "expensive") return t.fExpensive(safe, fmt);
+  return t.fClean;
+}
+function renderFindings() {
+  const t = T();
+  $("findings").innerHTML = current.findings.map(g =>
+    `<div class="finding"><span class="pill ${g.severity}">${esc(t.sev[g.severity])}</span><p>${esc(findingText(g))}</p></div>`).join("");
+  $("expensiveBody").innerHTML = current.expensive.map(e =>
+    `<tr><td><strong>${esc(fmt(e.value))}</strong></td><td>${esc(maybeRedact(e.tool))} — ${esc(maybeRedact(e.prompt))}</td><td>${esc(e.status)}</td><td>${e.index + 1}</td></tr>`).join("");
+}
+function simOpts() {
+  const maxCall = Math.max(...current.entries.map(e => e.value), 0);
+  const capPct = Number($("cap").value);
+  return {maxRetries:Number($("maxRetries").value), suppressDupAfterSuccess:$("suppressDup").checked, allowlist:$("allowlistToggle").checked,
+    cap:capPct > 0 ? maxCall * capPct / 100 : 0, capPct};
+}
+function renderSimulator() {
+  if (!current) return;
+  const t = T(), o = simOpts();
+  $("maxRetriesOut").textContent = o.maxRetries;
+  $("capOut").textContent = o.capPct > 0 ? fmt(o.cap) + ` (${o.capPct}%)` : "—";
+  const s = C.simulate(currentEntries, o);
+  $("simMetrics").innerHTML =
+    metric(t.simOriginal, fmt(s.original)) +
+    metric(t.simRemaining, fmt(s.remaining), "", "green") +
+    metric(t.simAvoidable, fmt(s.avoidable), s.original ? pct(s.avoidable / s.original) : "", "gold") +
+    metric(t.simSkipped, s.skipped + " / " + s.capped);
+  $("simNote").textContent = t.simNote(s.skipped, s.capped);
+  current._sim = s;
+}
+["maxRetries","suppressDup","cap"].forEach(id => $(id).addEventListener("input", renderSimulator));
+function renderRecommendations() {
+  const t = T();
+  $("recommendations").innerHTML = current.recommendations.map(rec => {
+    let pair;
+    if (rec.code === "stopRule") pair = t.recStopRule(rec.evidence);
+    else if (rec.code === "backoff") pair = t.recBackoff(rec.evidence, fmt);
+    else if (rec.code === "dedupe") pair = t.recDedupe(rec.evidence, fmt);
+    else if (rec.code === "budget") pair = t.recBudget(rec.evidence, fmt);
+    else if (rec.code === "model") pair = t.recModel({...rec.evidence, topModel:maybeRedact(rec.evidence.topModel)}, fmt);
+    else pair = t.recKeep();
+    return `<div class="rec"><strong>${esc(pair[0])}</strong><p>${esc(pair[1])}</p></div>`;
+  }).join("");
+}
+document.querySelectorAll("[data-filter]").forEach(btn => {
+  btn.onclick = () => { evidenceFilter = btn.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    renderEvidence(); };
+});
+$("evidenceSearch").addEventListener("input", renderEvidence);
+function evidenceRows() {
+  let rows = current.groups.filter(g => g.count > 1 || g.status === "error" || g.status === "partial");
+  if (!rows.length) rows = current.groups.slice(0, 10);
+  if (evidenceFilter === "dup") rows = rows.filter(g => g.count > 1);
+  if (evidenceFilter === "err") rows = rows.filter(g => g.status === "error" || g.status === "partial");
+  if (evidenceFilter === "exp") rows = [...rows].sort((a, b) => b.total - a.total).slice(0, 5);
+  const q = $("evidenceSearch").value.trim().toLowerCase();
+  if (q) rows = rows.filter(g => (g.tool + " " + g.prompt + " " + g.status).toLowerCase().includes(q));
+  return rows;
+}
+function renderEvidence() {
+  if (!current) return;
+  const rows = evidenceRows();
+  $("evidenceBody").innerHTML = rows.length ? rows.map(g =>
+    `<tr><td>${esc(maybeRedact(g.tool))} — ${esc(maybeRedact(g.prompt))}</td><td>${esc(g.status)}</td><td>${g.count}</td>
+     <td>${esc(fmt(g.unitValue))}</td><td><strong>${esc(fmt(g.total))}</strong></td><td>${g.first + 1}–${g.last + 1}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="muted">${esc(T().noRows)}</td></tr>`;
+}
+
+/* ---------- Exports (all local) ---------- */
+function summaryObject() {
+  const r = current, s = r._sim || C.simulate(currentEntries, simOpts());
+  return {
+    product:"Agent Bill Autopsy",version:"free-proof-2026-12-29",generated_locally:true,uploaded:false,
+    sample:currentSample ? "DEMO:" + currentSample : "user-provided log",
+    unit:r.unit,entries:r.count,total:r.total,repeated_extra_calls_check_why:r.dupExtra,repeated_extra_value_not_proven_waste:r.dupValue,allowlisted_repeat_extra_calls:r.allowlistedExtra,
+    error_entries:r.errorCount,error_value:r.errorValue,partial_entries:r.partialCount,
+    consecutive_retry_runs:r.runs,longest_run:r.maxRun,repeat_risk_score:r.repeatRiskScore,
+    repeat_risk_score_formula:"min(100, round(50*repeated_extra_value/total + 30*error_value/total + 20*error_entries/entries))",
+    proof_limits:"Hard synthetic proof (30 scenarios, 145 entries): flagged repeat-extra precision 34.48%; blind stop rule broke 10/28 successful scenarios. A repeat is not proof of waste.",
+    simulator_estimate:{original:s.original,remaining:s.remaining,avoidable:s.avoidable,
+      skipped_calls:s.skipped,capped_calls:s.capped,note:"Estimate from past entries only; savings are not guaranteed. A blind stop rule can break successful runs (10/28 in hard synthetic proof); allowlisted polling/monitoring repeats are protected when enabled."},
+    findings:r.findings.map(g => ({...g,prompt:g.prompt ? maybeRedact(g.prompt) : undefined,tool:g.tool ? maybeRedact(g.tool) : undefined})),
+    evidence_groups:evidenceRows().map(g => ({tool:maybeRedact(g.tool),prompt:maybeRedact(g.prompt),status:g.status,
+      count:g.count,unit_value:g.unitValue,total:g.total,first_index:g.first + 1,last_index:g.last + 1})),
+    review_condition:"Free use is conditional on an honest review, positive or negative: " + C.BRAND_EMAIL,
+    limits:"Deterministic local analysis. A repeat is not proof of waste. No savings are guaranteed. Not financial, legal, or security advice.",
+    ai_disclosure:"Code and copy were created with AI assistance; review outputs before acting on them."
+  };
+}
+function markdownReport() {
+  const r = current, o = summaryObject();
+  const lines = ["# " + T().exportTitle, "",
+    `- Unit: ${r.unit}`, `- Entries: ${r.count}`, `- Total: ${fmt(r.total)}`,
+    `- Repeated extra calls — check why (not proven waste): ${r.dupExtra} (${fmt(r.dupValue)})`,
+    `- Allowlisted polling/monitoring repeat-extra calls not flagged: ${r.allowlistedExtra}`,
+    `- Errors: ${r.errorCount} (${fmt(r.errorValue)}) · Partial: ${r.partialCount}`,
+    `- Consecutive retry runs: ${r.runs} (longest ${r.maxRun})`,
+    `- Repeat-risk score (heuristic): ${r.repeatRiskScore}/100`, "",
+    "## Findings", ...r.findings.map(g => `- [${g.severity}] ${findingText(g)}`), "",
+    "## Simulator estimate (not guaranteed savings; can break successful runs)",
+    `- Original ${fmt(o.simulator_estimate.original)} → with guardrails ${fmt(o.simulator_estimate.remaining)}; estimated avoidable ${fmt(o.simulator_estimate.avoidable)}.`, "",
+    "## Evidence groups",
+    ...o.evidence_groups.map(g => `- ${g.count}× ${g.tool} — ${g.prompt} (${g.status}) = ${fmt(g.total)} [#${g.first_index}–#${g.last_index}]`), "",
+    o.review_condition, o.limits, o.ai_disclosure];
+  return lines.join("\n");
+}
+function csvReport() {
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = [["tool","prompt","status","count","unit_value","total","first_index","last_index","unit"]];
+  evidenceRows().forEach(g => rows.push([maybeRedact(g.tool),maybeRedact(g.prompt),g.status,g.count,g.unitValue,g.total,g.first + 1,g.last + 1,current.unit]));
+  return rows.map(r => r.map(q).join(",")).join("\n");
+}
+function htmlReport() {
+  const md = markdownReport();
+  return `<!doctype html><html lang="${lang}" dir="${lang === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(T().exportTitle)}</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#eef2ff;max-width:860px;margin:auto;padding:28px 18px;line-height:1.6}pre{white-space:pre-wrap;background:#131c30;border:1px solid #26365a;border-radius:14px;padding:20px}</style>
+</head><body><pre>${esc(md)}</pre></body></html>`;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); $("exportStatus").textContent = T().copied; }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove(); $("exportStatus").textContent = ok ? T().copied : T().copyFailed;
+  }
+}
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  $("exportStatus").textContent = T().downloaded;
+}
+$("copyMd").onclick = () => current && copyText(markdownReport());
+$("copyJson").onclick = () => current && copyText(JSON.stringify(summaryObject(), null, 2));
+$("dlJson").onclick = () => current && download("agent-bill-autopsy.json", JSON.stringify(summaryObject(), null, 2), "application/json");
+$("dlCsv").onclick = () => current && download("agent-bill-findings.csv", csvReport(), "text/csv");
+$("dlHtml").onclick = () => current && download("agent-bill-autopsy.html", htmlReport(), "text/html");
+applyLang();
+</script>
+</body>
+</html>
