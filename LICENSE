@@ -5,25 +5,54 @@ This is NOT an open-source license. No rights are granted except as below.
 
 1. Free demo use. You may open, run, and use these tools locally in your
    browser, for personal or internal business evaluation, free of charge.
+   You may copy the skills/agent-proof-tools folder, unmodified and with
+   this license and all notices intact, solely to install and use the
+   skill with your own agent. No other copying is granted.
 
 2. Honest-review condition. Free use is conditional on sending an honest
    review — positive or negative — to usgrowthoffers@proton.me, saying what
    worked, what did not, and what to improve. A positive review is NOT
-   required and must not be faked.
+   required and must not be faked. Reviews will not be published or quoted
+   publicly without the reviewer's permission; if a review from a free
+   user is ever published with permission, the free use will be disclosed.
 
-3. No redistribution. You may not copy, repackage, resell, sublicense,
-   scrape, mirror, or train models on this bundle or its contents without
-   prior written permission. Linking to the original repository or live
-   demo pages is welcome.
+3. No redistribution. Except for the skill-install copy in section 1, you
+   may not copy, repackage, resell, sublicense, scrape, mirror, or train
+   models on this bundle or its contents without prior written permission.
+   Linking to the original repository or live demo pages is welcome.
 
-4. No warranty. The tools are provided "as is", without warranty of any
-   kind. Analysis is deterministic and local; a repeated call is flagged
-   for review and is not proof of waste. No savings, safety, or security
-   outcome is guaranteed. This is not financial, legal, security, or
-   safety advice. Review outputs before acting on them.
+4. No warranty; no reliance. The tools are provided "as is" and "as
+   available", without warranty of any kind, express or implied. Analysis
+   is deterministic and local; a repeated call is flagged for review and
+   is not proof of waste. No savings, safety, security, accuracy, or
+   business outcome is guaranteed. This is not financial, legal, security,
+   or safety advice, and it is not an audit. Review outputs yourself
+   before acting on them; you are solely responsible for decisions made
+   using these tools, including any stop rule, connection, or rollout.
 
-5. Your data. The tools run locally and do not upload your data. You are
-   responsible for what you paste into them; do not paste secrets,
-   credentials, or customer data into any tool.
+5. Limitation of liability. To the maximum extent permitted by applicable
+   law, US Growth Offers and its operator are not liable for any indirect,
+   incidental, special, consequential, or punitive damages, or for lost
+   profits, data, or business, arising from use of or inability to use
+   this bundle. Nothing in these terms limits liability that cannot be
+   limited by law, including for fraud or willful misconduct.
 
-6. AI assistance. Code and copy were created with AI assistance.
+6. Your data. The tool code does not send your pasted input anywhere; it
+   runs locally in your browser. The hosting provider (for example GitHub
+   Pages) may collect standard server logs such as IP address and browser
+   type when you visit the pages. You are responsible for what you paste
+   into the tools; do not paste secrets, credentials, or customer data
+   into any tool. Redaction helpers are not a guarantee.
+
+7. Authority and lawful use. Use this bundle only if you are legally able
+   to agree to these terms and only for lawful purposes. Do not use it to
+   harm, deceive, or gain unauthorized access to any system or data.
+
+8. Changes and termination. These terms may be updated for future versions
+   of the bundle. Permission to use the bundle ends if you breach these
+   terms.
+
+9. AI assistance. Code and copy were created with AI assistance.
+
+10. Severability. If any part of these terms is unenforceable, the rest
+    remains in effect.

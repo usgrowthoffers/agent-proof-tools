@@ -1,7 +1,8 @@
 # Agent Proof Tools
 
-> Three free local browser tools for AI-agent operators. Nothing is
-> uploaded; analysis runs in the browser. This is a proof bundle, not a
+> Three free local browser tools for AI-agent operators. The tool code
+> does not upload your input; analysis runs in the browser. The hosting
+> provider may collect standard server logs. This is a proof bundle, not a
 > paid product. No customers, revenue, or savings are claimed.
 
 ## Tools
@@ -17,6 +18,12 @@
   before/after a model or prompt switch; pass-rate change, regressions,
   cost/latency change, GO/CAUTION/STOP. Small samples are a smoke check.
 
+## Agent Skill
+- skills/agent-proof-tools/SKILL.md: one Agent Skills package teaching an
+  agent which tool fits, input/output, examples, safety rules (no secrets,
+  scan MCP configs before connecting, least access, owner approval), and
+  when to stop. Same honest limits and honest-review condition.
+
 ## Proof limits (important)
 - Hard synthetic set: 30 scenarios, 145 entries. Flagged repeat-extra
   precision 34.48% (20/58). Blind stop rule broke 10/28 successful
@@ -28,4 +35,5 @@
 - Free use conditional on an honest review, positive or negative:
   usgrowthoffers@proton.me. Custom free-demo terms in LICENSE; not
   open source. Code and copy created with AI assistance.
-- Privacy: local only, no upload, no analytics. Do not paste secrets.
+- Privacy: local analysis, no input upload, no analytics in the tool
+  code; hosting provider may log visits. Do not paste secrets.

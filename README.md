@@ -1,7 +1,7 @@
 # Agent Proof Tools — free local demos
 
 Three free browser tools for people who run AI agents. Each one runs
-**entirely in your browser**: nothing is uploaded, stored, or sent anywhere.
+**entirely in your browser**: the tool code does not upload, store, or send your pasted input anywhere. The hosting provider (GitHub Pages) may collect standard server logs, such as IP address and browser type, when you visit the pages.
 No account, no API key, works offline after the page loads.
 
 This is a **proof bundle**, not a paid product. We make no customer,
@@ -10,10 +10,27 @@ revenue, or savings claims. Sample data in every tool is labeled DEMO.
 ## Live demos
 
 Open the live demos:
+
 - [Landing page](https://usgrowthoffers.github.io/agent-proof-tools/)
 - [Agent Bill Autopsy](https://usgrowthoffers.github.io/agent-proof-tools/agent-bill-autopsy.html)
 - [MCP Config Risk Scanner](https://usgrowthoffers.github.io/agent-proof-tools/mcp-config-risk.html)
 - [Agent Change Check](https://usgrowthoffers.github.io/agent-proof-tools/model-change-check.html)
+
+## Agent Skill
+
+One installable skill teaches an AI agent which tool fits, what to feed it,
+how to read the result, and when to stop:
+[skills/agent-proof-tools/SKILL.md](skills/agent-proof-tools/SKILL.md)
+(Agent Skills format: a folder whose name matches the skill `name`, with
+YAML frontmatter and Markdown instructions; short DEMO examples in
+[references/examples.md](skills/agent-proof-tools/references/examples.md).)
+
+The skill repeats the same honest limits: a repeat is "repeated — check
+why", not proven waste (34.48% precision on our hard synthetic set; a blind
+stop rule broke 10 of 28 successful scenarios); never paste secrets or
+customer data; never connect an unfamiliar MCP server without scanning its
+config and getting the owner's approval; least access; no payment, and free
+use stays conditional on an honest review (below).
 
 ## The three tools
 
@@ -63,8 +80,10 @@ Full method and limits: [proof-results.md](proof-results.md).
 
 ## Privacy
 
-- Local only: parsing and analysis happen in your browser. No network calls,
-  no analytics, no storage of your log by these pages.
+- Local only: parsing and analysis happen in your browser. The tool code
+  makes no network calls with your input, includes no analytics, and does
+  not store your log. The hosting provider (GitHub Pages) may collect
+  standard server logs when you visit the pages.
 - Still, do not paste secrets, credentials, or customer data into any tool —
   including these. Replace secret values with placeholders first.
 - The bill tool can mask emails, keys, phones, and URL queries in results
